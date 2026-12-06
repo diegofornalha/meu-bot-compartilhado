@@ -9,10 +9,30 @@ compartilhada e mostra a página Módulos dela.
 
 | módulo | o que faz | página |
 |---|---|---|
-| `claude-code` | Marca que a máquina tem o Claude Code Compartilhado e confere que o Claude Code está instalado. Não deixa nada rodando; nenhuma chave é lida | não tem |
+| `claude-code` | Faz o Claude Code da máquina compartilhada trabalhar no computador da pessoa (MCP de SSH `computador`, pela ponte "Este computador" do app) e tira do agente as ferramentas que gravariam na máquina. Não deixa nada rodando; nenhuma chave é lida | não tem |
 
 As contas do Claude (a padrão do administrador e as próprias de quem usa) aparecem no próprio meu-bot, na lateral
 **Tutoriais**: "Entrar no Claude" e "Mais contas do Claude". Por isso o módulo não tem página desde a 0.2.0.
+
+### Como o agente chega ao computador da pessoa (0.3.0)
+
+O `instalar.sh` grava na pasta do módulo na máquina (`~/.local/share/meu-bot/modulos/claude-code/`) os dois arquivos
+que o backend do meu-bot lê a cada turno do perfil `agente` (`backend-colima/modulos.js`) e um que o agente lê:
+
+- `turno.json`: o MCP `computador` (`ssh-mcp-stdio`, com `SSH_MCP_KNOWN_HOSTS` apontando, em caminho absoluto da home
+  de quem instala, para `~/.local/share/meu-bot/ponte-local/known_hosts`), a lista `bloqueadas` (comando, escrita e
+  subagente do Claude Code; do MCP, o que levaria arquivo de uma máquina para a outra ou abriria porta ou dispositivo dela) e
+  `regras: "regras.md"`. A lista está no `config.sh` (`BLOQUEADAS`).
+- `regras.md`: o que o Claude Code segue (ler o `ponte.json` que o app grava, conectar com `ssh_connect`, trabalhar só
+  na pasta escolhida, nunca gravar na máquina, e o que dizer quando "Este computador" está desligado). O backend corta
+  em 8000 caracteres; o teste do repositório segura em 6000.
+
+- `maquina.json`: `{ claudeCode, backend, lidaEm }`. Com o Bash da máquina bloqueado, é daqui que o agente responde
+  "qual versão do Claude Code está instalada?", dizendo a data da leitura. O instalador grava e o "Testar conexão"
+  regrava.
+
+`bloqueadas` só vale no backend 1.18.13 ou mais novo. Com um mais velho o módulo liga do mesmo jeito, e o instalador
+e o "Testar conexão" avisam que o agente ainda consegue gravar na máquina. Desligar apaga os três arquivos.
 
 Portas do produto: bloco `887x` (o app usa 8870 e 8871; página de módulo, se um dia houver, de 8875 em diante).
 
@@ -23,11 +43,16 @@ Prova: `sh ferramentas/checar.sh` tem de terminar em `erros: 0`.
 ```
 modulos.json                 a ficha do produto e de cada módulo (o que a página Módulos mostra)
 claude-code/                 a pasta do módulo (o `id` dele); por SSH só ela é copiada para a máquina
-  config.sh                  o ID e a limpeza dos restos da 0.1.0, divididos pelos três scripts
-  instalar.sh                liga: confere os comandos node e claude; não sobe nada
-  desinstalar.sh             desliga: limpa restos; nunca apaga dados nem mexe em conta
-  testar.sh                  "Testar conexão": a versão do claude e se há conta padrão; termina em teste=ok ou
+  config.sh                  o ID, a lista de ferramentas bloqueadas, o turno.json e a limpeza dos restos da 0.1.0,
+                             divididos pelos três scripts
+  instalar.sh                liga: confere os comandos node, claude e ssh-mcp-stdio; grava turno.json, regras.md e
+                             maquina.json;
+                             não sobe nada
+  desinstalar.sh             desliga: apaga turno.json e regras.md, limpa restos; nunca apaga dados nem mexe em conta
+  testar.sh                  "Testar conexão": a versão do claude, a conta padrão, o MCP de SSH, o turno.json, a
+                             trava (versão do backend) e se "Este computador" está ligado; termina em teste=ok ou
                              teste=erro <motivo>
+  regras.md                  as regras do agente, copiadas para a máquina na instalação
   CHANGELOG.md               o que mudou em cada versão do módulo
 ferramentas/checar.sh        a prova: sintaxe, versões e testes
 ferramentas/entrar.mjs       prova e mescla as PRs prontas (rodado pelo workflow Entrar)
@@ -43,8 +68,11 @@ tests/modulos.test.mjs       o contrato do manifesto e uma instalação de verda
 - **Nenhum módulo tem página hoje.** Sem `pagina` no `modulos.json` o app não mostra **Abrir** nem cria token. Um
   módulo que voltar a ter página segue o contrato do guia abaixo (só em `127.0.0.1`, só com o token do app).
 - **Nenhum segredo sai.** O teste diz se a máquina tem a conta padrão (`~/.local/share/meu-bot/claude-global.json`)
-  só pela presença do arquivo: nunca lê a chave nem o endereço.
-- **Desligar não apaga nada de quem usa**: o Claude Code, as contas e os dados da máquina ficam como estavam.
+  só pela presença do arquivo: nunca lê a chave nem o endereço. Da ponte, só diz ligado ou desligado.
+- **Nada do trabalho fica na máquina compartilhada.** O `turno.json` tira do agente comando e escrita locais; o
+  trabalho vai para a pasta que a pessoa escolheu no computador dela.
+- **Desligar não apaga nada de quem usa**: o Claude Code, as contas, a ponte e os dados da máquina ficam como
+  estavam; saem só o `turno.json` e o `regras.md` do módulo.
 - **O instalador roda quantas vezes for preciso**: versão nova e opção salva chamam de novo. Vindo da 0.1.0, ele para
   a página antiga e apaga o que ela deixou na pasta do módulo.
 

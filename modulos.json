@@ -4,25 +4,30 @@
     {
       "id": "claude-code",
       "rotulo": "Claude Code",
-      "descricao": "Marca que esta máquina compartilhada tem o Claude Code Compartilhado e confere que o Claude Code está instalado. As contas ficam na lateral, em Tutoriais › Mais contas do Claude.",
-      "versao": "0.2.0",
+      "descricao": "Faz o Claude Code desta máquina compartilhada trabalhar no seu computador, na pasta que você escolher em Este computador, sem gravar nada na máquina compartilhada. As contas ficam na lateral, em Tutoriais › Mais contas do Claude.",
+      "versao": "0.3.0",
       "pasta": "claude-code",
       "instalar": "instalar.sh",
       "desinstalar": "desinstalar.sh",
       "testar": "testar.sh",
       "categoria": "Claude Code",
       "exemplos": [
+        "Crie uma pasta chamada teste e, dentro dela, um arquivo ola.txt com um bom-dia.",
+        "O que tem na pasta que eu escolhi? Liste os arquivos.",
         "Qual versão do Claude Code está instalada nesta máquina?",
         "Quero incluir a minha conta do Claude nesta máquina: me diga o passo a passo."
       ],
       "guia": {
-        "paraQue": "Marcar que esta máquina tem o Claude Code Compartilhado. As contas do Claude você vê e inclui na lateral, em Tutoriais › Mais contas do Claude.",
+        "paraQue": "Pedir ao Claude Code, pelo chat, que crie e altere arquivos no seu computador, dentro da pasta que você escolher. As contas do Claude você vê e inclui na lateral, em Tutoriais › Mais contas do Claude.",
         "cuidados": [
-          "O módulo não tem página e não deixa nada rodando: não entra em conta, não sai de conta e não lê nenhuma chave.",
-          "A conta padrão é do administrador da máquina e serve a todos; as contas próprias ficam só no seu usuário."
+          "O Claude só alcança a pasta que você escolher em Este computador. Quem administra a máquina compartilhada alcança o que estiver nessa pasta enquanto ela estiver ligada.",
+          "Com o módulo ligado, o agente não roda comandos nem grava arquivos na máquina compartilhada: o trabalho fica todo no seu computador.",
+          "Ele não tem as suas senhas nem as suas contas, não abre aplicativos e não alcança endereços localhost do seu computador.",
+          "O módulo não deixa nada rodando: não entra em conta, não sai de conta e não lê nenhuma chave."
         ],
         "texto": [
-          "Ligue o módulo e teste a conexão: o teste diz a versão do Claude Code e se a máquina tem a conta padrão do administrador.",
+          "Ligue o módulo e teste a conexão: o teste diz a versão do Claude Code, se a máquina tem a conta padrão do administrador, se a trava da máquina compartilhada está valendo e se Este computador está ligado.",
+          "Na lateral do app, abra Este computador, escolha a pasta e ligue. Depois peça no chat o que quer que seja feito nela.",
           "Para ver as contas ou incluir a sua, abra na lateral Tutoriais › Mais contas do Claude. Se ainda não entrou em nenhuma, comece por Tutoriais › Entrar no Claude."
         ]
       },
@@ -30,14 +35,20 @@
         {
           "id": "ligar",
           "titulo": "Ligue o módulo",
-          "texto": "O instalador confere que o Node e o Claude Code estão na máquina. Nada fica rodando.",
+          "texto": "O instalador confere que o Node, o Claude Code e o MCP de SSH estão na máquina e grava as regras do agente. Nada fica rodando.",
           "conclui": "ligado"
         },
         {
           "id": "testar",
           "titulo": "Teste a conexão",
-          "texto": "O teste confere que o comando claude responde e diz se a máquina tem a conta padrão do administrador.",
+          "texto": "O teste confere que o comando claude responde, que a trava da máquina compartilhada está valendo e diz se Este computador está ligado.",
           "conclui": "testado"
+        },
+        {
+          "id": "computador",
+          "titulo": "Ligue Este computador",
+          "texto": "Na lateral do app, abra Este computador, escolha a pasta onde o Claude vai trabalhar e ligue. Depois peça no chat, por exemplo: crie a pasta teste e um arquivo ola.txt.",
+          "conclui": "manual"
         },
         {
           "id": "contas",
@@ -48,7 +59,10 @@
       ],
       "requisitos": [
         "Node 20 ou mais novo na máquina (comando node)",
-        "Claude Code instalado na máquina (comando claude)"
+        "Claude Code instalado na máquina (comando claude)",
+        "MCP de SSH instalado na máquina (comando ssh-mcp-stdio)",
+        "Backend do meu-bot 1.18.13 ou mais novo na máquina (antes dele o agente ainda consegue gravar nela)",
+        "Este computador ligado no app, com uma pasta escolhida"
       ]
     }
   ]
