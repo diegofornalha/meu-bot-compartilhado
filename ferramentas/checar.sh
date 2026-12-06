@@ -15,6 +15,6 @@ node -e "for (const m of require('$RAIZ/modulos.json').modulos) console.log(m.id
   git rev-parse -q --verify "refs/tags/$ID-v$V" >/dev/null 2>&1 && echo "ok   marca $ID-v$V no git" || echo "aviso falta a marca $ID-v$V no git (o workflow Entrar cria ao mesclar)"
 done || ERROS=$((ERROS+1))
 # Os testes: o contrato do manifesto e uma instalação de verdade numa pasta temporária.
-if node --test tests/ >/tmp/checar-testes.$$ 2>&1; then echo "ok   testes (node --test tests/)"; else echo "ERRO testes:"; tail -n 40 /tmp/checar-testes.$$; ERROS=$((ERROS+1)); fi
+if node --test tests/*.test.mjs >/tmp/checar-testes.$$ 2>&1; then echo "ok   testes (node --test tests/*.test.mjs)"; else echo "ERRO testes:"; tail -n 40 /tmp/checar-testes.$$; ERROS=$((ERROS+1)); fi
 rm -f /tmp/checar-testes.$$
 echo "erros: $ERROS"; [ $ERROS -eq 0 ]
