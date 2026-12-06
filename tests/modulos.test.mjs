@@ -61,7 +61,14 @@ test('claude-code: sem página e sem serviço (as contas ficam nos tutoriais do 
   for (const d of ['pagina', 'servico']) assert.ok(!fs.existsSync(path.join(RAIZ, m.pasta, d)), `claude-code/${d} não existe mais`);
   assert.equal(m.passos.at(-1).conclui, 'manual');
   assert.match(m.passos.at(-1).texto, /Mais contas do Claude/, 'o último passo manda abrir o tutorial');
+  assert.ok(m.passos.some((p) => /Este computador/.test(p.titulo)), 'um passo manda ligar Este computador');
   assert.match(m.guia.paraQue, /Mais contas do Claude/);
+});
+
+test('regras.md: cabe no corte do backend e diz o essencial ao Claude Code', () => {
+  const r = fs.readFileSync(path.join(RAIZ, 'claude-code', 'regras.md'), 'utf8');
+  assert.ok(r.trim().length <= 6000, `regras.md tem ${r.trim().length} caracteres (o backend corta em 8000)`);
+  for (const trecho of ['~/.local/share/meu-bot/ponte-local/ponte.json', 'mcp__computador__ssh_connect', '`address` = `endereco`', '`username` = `usuario`', '`key_path` = `chave`', '`ligada`', '`pasta`', 'Este computador', 'WhatsApp', 'localhost']) assert.ok(r.includes(trecho), `regras.md sem "${trecho}"`);
 });
 
 const vivo = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
@@ -76,6 +83,12 @@ test('instalar → testar → desinstalar numa pasta com espaço; os restos da 0
   const bin = path.join(tmp, '.local', 'bin'), claude = path.join(bin, 'claude');
   fs.mkdirSync(bin, { recursive: true });
   fs.writeFileSync(claude, '#!/bin/sh\necho "2.1.312 (Claude Code)"\n', { mode: 0o755 });
+  // O MCP de SSH de mentira (só precisa existir no PATH) e o backend do meu-bot, primeiro numa versão sem a trava.
+  const mcp = path.join(bin, 'ssh-mcp-stdio');
+  fs.writeFileSync(mcp, '#!/bin/sh\nexit 0\n', { mode: 0o755 });
+  const backend = path.join(tmp, '.local', 'share', 'meu-bot', 'backend');
+  fs.mkdirSync(backend, { recursive: true });
+  fs.writeFileSync(path.join(backend, 'VERSION'), '1.18.12\n');
   const meuBot = path.join(tmp, '.local', 'share', 'meu-bot');
   fs.mkdirSync(path.join(tmp, 'dados'), { recursive: true });
   const sh = (script, e = env) => spawnSync('sh', [path.join(pasta, script)], { cwd: pasta, env: e, encoding: 'utf8', timeout: 60_000 });
@@ -101,18 +114,67 @@ test('instalar → testar → desinstalar numa pasta com espaço; os restos da 0
     assert.ok(!vivo(vigia.pid), 'o vigia da página antiga foi parado');
     for (const f of ['servico.pid', 'servico.log', 'app', 'app.novo', 'pagina.token']) assert.ok(!fs.existsSync(path.join(dir, f)), `sobrou ${f}`);
 
+    // O que o backend do meu-bot vai ler: o MCP com caminho absoluto da home de quem instalou, a trava e as regras.
+    const turno = JSON.parse(fs.readFileSync(path.join(dir, 'turno.json'), 'utf8'));
+    assert.equal(turno.produto, manifesto.produto);
+    assert.deepEqual(turno.perfis, ['agente'], 'só o agente: o modo Conversa não usa ferramentas');
+    assert.deepEqual(turno.mcp, { computador: { command: 'ssh-mcp-stdio', env: { SSH_MCP_KNOWN_HOSTS: path.join(tmp, '.local', 'share', 'meu-bot', 'ponte-local', 'known_hosts') } } });
+    assert.ok(!JSON.stringify(turno).includes('${'), 'nada de ${VAR}: o backend trocaria por vazio');
+    assert.deepEqual(turno.bloqueadas.slice(0, 8), ['Bash', 'BashOutput', 'KillShell', 'Write', 'Edit', 'MultiEdit', 'NotebookEdit', 'Task']);
+    for (const f of ['mcp__computador__ssh_download', 'mcp__computador__ssh_rsync']) assert.ok(turno.bloqueadas.includes(f), `${f} traria arquivo para a máquina`);
+    assert.ok(turno.bloqueadas.length <= 40 && turno.bloqueadas.every((f) => /^[A-Za-z][A-Za-z0-9_-]{0,99}$/.test(f)), 'o formato e o teto que o backend aceita');
+    for (const f of ['Read', 'mcp__computador__ssh_connect', 'mcp__computador__ssh_exec']) assert.ok(!turno.bloqueadas.includes(f), `${f} tem de continuar liberada`);
+    assert.equal(turno.regras, 'regras.md');
+    assert.equal(fs.readFileSync(path.join(dir, 'regras.md'), 'utf8'), fs.readFileSync(path.join(pasta, 'regras.md'), 'utf8'));
+    for (const f of ['turno.json', 'regras.md']) assert.equal(fs.statSync(path.join(dir, f)).mode & 0o077, 0, `${f} só do dono`);
+    assert.match(i.stdout, /^aviso: o backend desta máquina é o 1\.18\.12 e a trava de ferramentas chega no 1\.18\.13/m, 'backend velho: instala e avisa');
+
     const t = sh(m.testar);
     assert.match(t.stdout, /^ferramenta\tclaude\tClaude Code 2\.1\.312$/m, 'a versão vem do comando claude da máquina');
     assert.match(t.stdout, /^ferramenta\tconta-padrao\t.*ausente/m, 'sem claude-global.json: ausente');
+    assert.match(t.stdout, /^ferramenta\tcomputador\tMCP de SSH/m);
+    assert.match(t.stdout, /^ferramenta\ttrava\tAviso: o backend desta máquina é o 1\.18\.12 e a trava chega no 1\.18\.13/m, 'backend velho: o teste avisa e não falha');
+    assert.match(t.stdout, /^ferramenta\teste-computador\tEste computador: desligado/m, 'sem ponte.json: desligado');
     assert.equal(fim(t), 'teste=ok', t.stdout);
     for (const l of t.stdout.trim().split('\n').slice(0, -1)) assert.match(l, /^ferramenta\t[A-Za-z0-9_.:-]{1,80}\t.+$/, 'o formato que o app lê');
 
     fs.mkdirSync(meuBot, { recursive: true });
     fs.writeFileSync(path.join(meuBot, 'claude-global.json'), JSON.stringify({ url: 'http://127.0.0.1:18780', chave: 'CHAVE-SECRETA', email: 'root@exemplo.com' }));
+    // Backend novo e a ponte ligada pelo app: a trava vale e o teste diz "ligado", sem endereço nem chave.
+    fs.writeFileSync(path.join(backend, 'VERSION'), '1.18.13\n');
+    const ponte = path.join(meuBot, 'ponte-local');
+    fs.mkdirSync(ponte, { recursive: true });
+    fs.writeFileSync(path.join(ponte, 'ponte.json'), JSON.stringify({ v: 1, ligada: true, porta: 43210, endereco: '127.0.0.1:43210', usuario: 'pessoa-secreta', chave: path.join(ponte, 'chave'), pasta: '/Users/pessoa-secreta/Projetos' }, null, 2));
     const t2 = sh(m.testar);
     assert.match(t2.stdout, /^ferramenta\tconta-padrao\t.*presente/m, 'com claude-global.json: presente');
+    assert.match(t2.stdout, /^ferramenta\ttrava\tO agente não roda comandos nem grava arquivos nesta máquina \(backend 1\.18\.13\)$/m);
+    assert.match(t2.stdout, /^ferramenta\teste-computador\tEste computador: ligado$/m);
     assert.equal(fim(t2), 'teste=ok');
-    for (const segredo of ['CHAVE-SECRETA', '18780', 'root@exemplo.com']) assert.ok(!(t2.stdout + t2.stderr).includes(segredo), 'do arquivo da conta padrão só a presença sai');
+    for (const segredo of ['CHAVE-SECRETA', '18780', 'root@exemplo.com', '43210', 'pessoa-secreta']) assert.ok(!(t2.stdout + t2.stderr).includes(segredo), 'da conta padrão e da ponte só a presença sai');
+    fs.writeFileSync(path.join(ponte, 'ponte.json'), JSON.stringify({ v: 1, ligada: false }));
+    assert.match(sh(m.testar).stdout, /Este computador: desligado/, 'ponte desligada pelo app');
+    fs.writeFileSync(path.join(backend, 'VERSION'), '1.19.0\n');
+    assert.match(sh(m.testar).stdout, /^ferramenta\ttrava\tO agente não roda.*\(backend 1\.19\.0\)$/m, '1.19.0 é mais novo que 1.18.13');
+    assert.doesNotMatch(sh(m.instalar).stdout, /^aviso:/m, 'backend novo: instala sem aviso');
+    fs.rmSync(path.join(backend, 'VERSION'));
+    assert.match(sh(m.testar).stdout, /^ferramenta\ttrava\tAviso: não achei a versão do backend/m);
+    assert.equal(fim(sh(m.testar)), 'teste=ok', 'sem saber a versão do backend o teste avisa e não falha');
+
+    // turno.json estragado ou sem a trava: o teste manda religar. Sem o MCP de SSH: o teste e o instalador dizem.
+    const guardado = fs.readFileSync(path.join(dir, 'turno.json'), 'utf8');
+    fs.writeFileSync(path.join(dir, 'turno.json'), JSON.stringify({ ...JSON.parse(guardado), bloqueadas: ['Bash'] }));
+    assert.match(fim(sh(m.testar)), /^teste=erro o turno\.json não bloqueia Write: desligue e ligue/);
+    fs.rmSync(path.join(dir, 'turno.json'));
+    assert.match(fim(sh(m.testar)), /^teste=erro o arquivo turno\.json não foi gravado/);
+    fs.writeFileSync(path.join(dir, 'turno.json'), guardado);
+    fs.rmSync(mcp);
+    if (!['/opt/homebrew/bin/ssh-mcp-stdio', '/usr/local/bin/ssh-mcp-stdio', '/usr/bin/ssh-mcp-stdio'].some((f) => fs.existsSync(f))) {
+      assert.match(fim(sh(m.testar)), /^teste=erro falta o MCP de SSH/);
+      const r = sh(m.instalar);
+      assert.equal(r.status, 2, 'sem o MCP de SSH o instalador recusa');
+      assert.match(r.stdout, /\(comando ssh-mcp-stdio\)/);
+    }
+    fs.writeFileSync(mcp, '#!/bin/sh\nexit 0\n', { mode: 0o755 });
 
     const de_novo = sh(m.instalar);
     assert.equal(de_novo.status, 0, 'instalar de novo (versão nova) funciona: ' + de_novo.stdout + de_novo.stderr);
@@ -138,6 +200,7 @@ test('instalar → testar → desinstalar numa pasta com espaço; os restos da 0
     assert.equal(d.status, 0, d.stdout + d.stderr);
     assert.match(d.stdout, new RegExp(`^${m.id}=desligado`, 'm'));
     assert.ok(!fs.existsSync(path.join(dir, 'app')), 'desligar também limpa os restos');
+    for (const f of ['turno.json', 'regras.md']) assert.ok(!fs.existsSync(path.join(dir, f)), `desligar tira o ${f}: o agente volta a ser o da máquina`);
     assert.ok(fs.existsSync(path.join(tmp, 'dados')) && fs.existsSync(path.join(meuBot, 'claude-global.json')), 'desligar não apaga dados nem a conta padrão');
   } finally {
     vigia.kill('SIGKILL');

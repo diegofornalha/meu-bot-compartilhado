@@ -1,6 +1,54 @@
 # O que os três scripts dividem. O ID é o do modulos.json (o tests/modulos.test.mjs confere que bate).
 ID=claude-code
 CONTA_PADRAO="$HOME/.local/share/meu-bot/claude-global.json"
+# A ponte "Este computador": o app grava aqui, nesta máquina, o endereço do computador da pessoa (ponte.json), a chave
+# do agente e a chave de host conhecida (known_hosts). O módulo só aponta o MCP de SSH para o known_hosts e manda o
+# Claude Code ler o ponte.json (regras.md); nunca lê a chave.
+PONTE="$HOME/.local/share/meu-bot/ponte-local"
+MCP_SSH=ssh-mcp-stdio
+# O backend do meu-bot desta máquina e a primeira versão dele que obedece ao `bloqueadas` do turno.json. Antes dela o
+# módulo liga, mas nada impede o agente de gravar nesta máquina: instalar e testar avisam.
+BACKEND_VERSAO_ARQ="$HOME/.local/share/meu-bot/backend/VERSION"
+BACKEND_MIN=1.18.13
+# Fora do turno do agente enquanto o módulo está ligado. Do Claude Code: rodar comando, gravar arquivo e abrir
+# subagente ou worktree nesta máquina. Do MCP `computador`: o que traria arquivo para cá (download, rsync) ou abriria
+# porta ou dispositivo daqui (forward, serial). Ler continua liberado: é por onde o agente lê o ponte.json.
+BLOQUEADAS='"Bash","BashOutput","KillShell","Write","Edit","MultiEdit","NotebookEdit","Task","Agent","Workflow","EnterWorktree","ExitWorktree","mcp__computador__ssh_download","mcp__computador__ssh_rsync","mcp__computador__ssh_forward","mcp__computador__serial_open"'
+
+# $1 >= $2, as duas no formato x.y.z (o que falta conta como 0; o que não é número, também).
+versao_ge() {
+  # Nomes próprios: em sh as variáveis de uma função são as do script que a chama.
+  VG_A=$1; VG_B=$2; VG_N=0
+  while [ $VG_N -lt 3 ]; do
+    VG_X=$(printf '%s' "${VG_A%%.*}" | tr -cd '0-9'); VG_Y=$(printf '%s' "${VG_B%%.*}" | tr -cd '0-9')
+    VG_X=${VG_X:-0}; VG_Y=${VG_Y:-0}
+    [ "$VG_X" -gt "$VG_Y" ] && return 0
+    [ "$VG_X" -lt "$VG_Y" ] && return 1
+    case "$VG_A" in *.*) VG_A=${VG_A#*.} ;; *) VG_A=0 ;; esac
+    case "$VG_B" in *.*) VG_B=${VG_B#*.} ;; *) VG_B=0 ;; esac
+    VG_N=$((VG_N+1))
+  done
+  return 0
+}
+
+# A versão do backend desta máquina (vazio = não achou o arquivo).
+backend_versao() { [ -f "$BACKEND_VERSAO_ARQ" ] && head -c 20 "$BACKEND_VERSAO_ARQ" | tr -cd '0-9.' || true; }
+
+# Grava o turno.json do módulo (o backend lê a cada turno) com o caminho absoluto da home de quem instala: o backend
+# só troca ${VAR} por credenciais do módulo, e variável ausente vira vazio. Grava num arquivo ao lado e troca de uma vez.
+gravar_turno() {
+  GT_H=$(printf '%s' "$PONTE/known_hosts" | sed 's/\\/\\\\/g; s/"/\\"/g')
+  GT_T="$MODULO_DIR/turno.json.novo"
+  ( umask 077; cat >"$GT_T" <<FIM
+{ "produto": "meu-bot-compartilhado", "perfis": ["agente"],
+  "mcp": { "computador": { "command": "$MCP_SSH",
+           "env": { "SSH_MCP_KNOWN_HOSTS": "$GT_H" } } },
+  "bloqueadas": [$BLOQUEADAS],
+  "regras": "regras.md" }
+FIM
+  )
+  mv -f "$GT_T" "$MODULO_DIR/turno.json"
+}
 
 # Até a 0.1.0 o módulo subia uma página própria (vigia em servico.pid, cópia em app/). Quem atualiza ou desliga vindo
 # dela para o vigia (que leva a página junto) e apaga o que ficou. Sem restos, não faz nada. Nunca toca em dados.

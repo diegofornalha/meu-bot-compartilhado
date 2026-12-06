@@ -3,6 +3,16 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.3.0
+
+- O Claude Code da máquina compartilhada passa a trabalhar **no seu computador**: com "Este computador" ligado na
+  lateral do app, ele cria e altera arquivos na pasta que você escolheu, e só nela.
+- Com o módulo ligado, o agente não roda comandos nem grava arquivos na máquina compartilhada (precisa do backend
+  1.18.13 do meu-bot; com um mais velho o módulo liga e o teste avisa que a trava ainda não vale).
+- Se "Este computador" estiver desligado, o agente diz como ligar em vez de tentar outra coisa.
+- A máquina precisa do MCP de SSH (comando `ssh-mcp-stdio`); sem ele o módulo não liga e diz o que falta.
+- O teste também diz se a trava está valendo e se "Este computador" está ligado.
+
 ## 0.2.0
 
 - O módulo não tem mais página própria: as contas do Claude ficam na lateral do app, em Tutoriais › "Entrar no Claude"
