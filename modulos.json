@@ -1,0 +1,51 @@
+{
+  "produto": "meu-bot-exemplo",
+  "modulos": [
+    {
+      "id": "exemplo",
+      "rotulo": "Exemplo",
+      "descricao": "Módulo de exemplo: sobe uma página própria na máquina e mostra uma saudação. Troque por o que o seu módulo faz, em uma ou duas frases.",
+      "versao": "0.1.0",
+      "pasta": "exemplo",
+      "instalar": "instalar.sh",
+      "desinstalar": "desinstalar.sh",
+      "testar": "testar.sh",
+      "categoria": "Exemplo",
+      "exemplos": [
+        "Abra a página do Exemplo e me diga o que ela mostra.",
+        "Troque a saudação do Exemplo para \"Bom dia\"."
+      ],
+      "opcoes": [
+        {
+          "chave": "SAUDACAO",
+          "rotulo": "Saudação",
+          "tipo": "texto",
+          "padrao": "Olá",
+          "ajuda": "O texto que a página mostra no topo. Serve de exemplo de opção: a página lê a cada visita."
+        }
+      ],
+      "pagina": {
+        "rotulo": "Página do Exemplo",
+        "porta": 8845,
+        "caminho": "/"
+      },
+      "guia": {
+        "paraQue": "Mostrar como um módulo com página própria funciona, do instalador ao teste.",
+        "cuidados": [
+          "Os dados do módulo ficam fora da pasta dele: desligar ou atualizar nunca apaga nada."
+        ],
+        "texto": [
+          "Ligue o módulo, teste a conexão e abra a página. A saudação vem das opções do módulo."
+        ]
+      },
+      "passos": [
+        { "id": "ligar", "titulo": "Ligue o módulo", "texto": "O instalador sobe a página na máquina.", "conclui": "ligado" },
+        { "id": "testar", "titulo": "Teste a conexão", "texto": "O teste confere que a página responde.", "conclui": "testado" },
+        { "id": "abrir", "titulo": "Abra a página", "texto": "Clique em Abrir e veja a saudação.", "conclui": "manual" }
+      ],
+      "requisitos": [
+        "Node 20 ou mais novo na máquina (comando node)"
+      ]
+    }
+  ]
+}

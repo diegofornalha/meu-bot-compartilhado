@@ -1,0 +1,45 @@
+# PR entra sozinha na main, como no meu-bot. Quem prova e mescla é o ferramentas/entrar.mjs, sempre o da main (nunca o
+# código da PR): repositório privado no plano grátis não tem proteção de branch nem o auto-merge do GitHub.
+# Roda quando a Revisão Claude termina (PR nova), quando a PR recebe commit, rótulo ou título novo, e à mão:
+#   gh workflow run entrar.yml          (depois de resolver as conversas da revisão)
+# Segura a PR: rascunho, rótulo `nao-mesclar`, "NÃO MESCLAR" no título, conversa da revisão sem resolver, conflito com a
+# main ou ferramentas/checar.sh falhando no resultado da junção.
+# Limite conhecido: o GITHUB_TOKEN não mescla PR que mexe em .github/workflows; essa entra à mão.
+name: Entrar
+
+on:
+  workflow_run:
+    workflows: ["Revisão Claude"]
+    types: [completed]
+  pull_request:
+    types: [synchronize, labeled, unlabeled, edited]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: read
+
+concurrency:
+  group: entrar
+  cancel-in-progress: false
+
+jobs:
+  entrar:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Provar e mesclar as PRs prontas
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp ferramentas/entrar.mjs "$RUNNER_TEMP/entrar.mjs"
+          node "$RUNNER_TEMP/entrar.mjs"

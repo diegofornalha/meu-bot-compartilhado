@@ -1,0 +1,61 @@
+# Revisão automática de PR, como no meu-bot: toda PR aberta, reaberta ou tirada de rascunho por quem é do repositório
+# ganha uma revisão do Claude em comentários inline. Push novo NÃO revisa de novo. Rótulo "sem-claude" pula.
+# Precisa do segredo CLAUDE_CODE_OAUTH_TOKEN (gh secret set CLAUDE_CODE_OAUTH_TOKEN); sem ele a revisão é pulada com um
+# aviso e a PR segue só com a checagem do workflow Entrar, que roda ao fim deste.
+# Quem pode ter PR revisada e mesclada sozinha: a lista abaixo e a AUTORES do ferramentas/entrar.mjs (mantenha iguais).
+name: Revisão Claude
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+permissions:
+  contents: read
+  pull-requests: write
+  issues: read
+  id-token: write
+concurrency:
+  group: revisao-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  revisar:
+    if: |
+      github.event.pull_request.draft == false &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      contains(fromJSON('["diegofornalha","box-grok"]'), github.event.pull_request.user.login) &&
+      !contains(github.event.pull_request.labels.*.name, 'sem-claude')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TEM_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+    steps:
+      - name: Sem o segredo, sem revisão
+        if: env.TEM_TOKEN != 'true'
+        run: echo "::warning::CLAUDE_CODE_OAUTH_TOKEN não está configurado neste repositório; a PR segue sem a Revisão Claude."
+      - uses: actions/checkout@v5
+        if: env.TEM_TOKEN == 'true'
+        with:
+          fetch-depth: 0
+      - uses: anthropics/claude-code-action@v1
+        if: env.TEM_TOKEN == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            Repositório ${{ github.repository }}, PR #${{ github.event.pull_request.number }}. Responda em português do Brasil.
+            Leia a PR com `gh pr view ${{ github.event.pull_request.number }} --comments` e o diff com
+            `gh pr diff ${{ github.event.pull_request.number }}`. Checklist:
+            - mudança num módulo sobe a `versao` dele no modulos.json e ganha a seção de mesma versão no topo do
+              CHANGELOG.md da pasta dele, em linguagem de quem usa;
+            - o serviço da página continua só em 127.0.0.1 e recusa pedido sem o token; a página não carrega nada de fora;
+            - instalar.sh, desinstalar.sh e testar.sh só usam o que está dentro da pasta do módulo (por SSH só ela é
+              copiada), rodam em sh no macOS e no Linux, e o desinstalar.sh nunca apaga dados;
+            - nenhum segredo, token, credencial ou caminho pessoal no diff;
+            - erro de comando externo vira texto para a pessoa (na página ou no `teste=erro`), não só log;
+            - nada fora do escopo descrito na PR; o README acompanha o que mudou.
+            Publique cada problema como comentário inline na linha certa, curto e com a correção sugerida.
+            Se não achar problema, deixe UM comentário na PR dizendo o que conferiu. Não aprove nem peça mudanças
+            formalmente (review): só comentários. Não altere arquivos.
+          claude_args: |
+            --max-turns 15
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Read,Grep,Glob"
