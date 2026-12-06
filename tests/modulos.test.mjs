@@ -68,15 +68,18 @@ test('claude-code: sem página e sem serviço (as contas ficam nos tutoriais do 
 test('regras.md: cabe no corte do backend e diz o essencial ao Claude Code', () => {
   const r = fs.readFileSync(path.join(RAIZ, 'claude-code', 'regras.md'), 'utf8');
   assert.ok(r.trim().length <= 6000, `regras.md tem ${r.trim().length} caracteres (o backend corta em 8000)`);
-  for (const trecho of ['~/.local/share/meu-bot/ponte-local/ponte.json', 'mcp__computador__ssh_connect', '`address` = `endereco`', '`username` = `usuario`', '`key_path` = `chave`', '`ligada`', '`pasta`', 'Este computador', 'WhatsApp', 'localhost', '~/.local/share/meu-bot/modulos/claude-code/maquina.json', '`lidaEm`', 'Testar conexão', '`abrir`', '`abrir app "<Nome>"`', '`abrir pasta [subpasta]`', '`abrir mostrar <arquivo>`', 'Deixar o Claude abrir aplicativos e pastas', '`osascript`']) assert.ok(r.includes(trecho), `regras.md sem "${trecho}"`);
-  // Abrir é só com a chave da pessoa (`abrir: true` no ponte.json); sem ela o agente explica como ligar, não tenta.
-  assert.match(r, /Só quando `abrir` for `true` no `ponte\.json`/);
-  assert.match(r, /Se `abrir` for `false` ou não existir, não tente/);
-  assert.ok(!/não abre aplicativos nem janelas/.test(r), 'a frase antiga (nunca abre aplicativos) saiu');
-  // "Abrir o meu-bot" com a pasta também chamada meu-bot é pedido de aplicativo, não de listar a pasta.
-  assert.match(r, /é pedido de aplicativo: use `abrir app "<Nome>"`, mesmo que a pasta de trabalho tenha o mesmo nome/);
-  assert.match(r, /devolve os parecidos: pergunte qual/);
-  assert.match(r, /não responda só "não consigo"/);
+  for (const trecho of ['~/.local/share/meu-bot/ponte-local/ponte.json', 'mcp__computador__ssh_connect', '`address` = `endereco`', '`username` = `usuario`', '`key_path` = `chave`', '`ligada`', '`pasta`', 'Este computador', 'WhatsApp', 'localhost', '~/.local/share/meu-bot/modulos/claude-code/maquina.json', '`lidaEm`', 'Testar conexão', '`acesso`', '`open -a "<Nome>"`', 'acesso completo']) assert.ok(r.includes(trecho), `regras.md sem "${trecho}"`);
+  // Dois níveis, lidos do ponte.json. "pasta" (ou ausente): só a pasta, e o agente explica onde ligar o acesso completo.
+  assert.match(r, /\*\*`acesso` é `"pasta"`, ou não existe:\*\* você só alcança `pasta`/);
+  assert.match(r, /não tente e não responda só "não consigo"/);
+  assert.match(r, /ligue o \*\*acesso completo\*\* em \*\*Este computador\*\*/);
+  // "completo": comandos no computador inteiro, com as cautelas.
+  assert.match(r, /\*\*`acesso` é `"completo"`:\*\* a pessoa deixou você rodar comandos no computador inteiro/);
+  assert.match(r, /é pedido de aplicativo, mesmo que a pasta de trabalho tenha o mesmo nome: use `open -a`, não liste a pasta/);
+  assert.match(r, /Antes de apagar, sobrescrever, instalar ou mexer em algo fora de `pasta` que você não criou, confirme com ela/);
+  assert.match(r, /Não leia nem mostre senhas, chaves e tokens sem ela pedir/);
+  // O comando `abrir` (desenho abandonado) não existe: a regra não pode mandar usá-lo.
+  assert.ok(!/abrir app|abrir mostrar|`abrir`/.test(r), 'sem o comando abrir');
 });
 
 const vivo = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };

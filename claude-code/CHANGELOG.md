@@ -12,9 +12,9 @@ Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versã
 - Se "Este computador" estiver desligado, o agente diz como ligar em vez de tentar outra coisa.
 - A máquina precisa do MCP de SSH (comando `ssh-mcp-stdio`); sem ele o módulo não liga e diz o que falta.
 - O teste também diz se a trava está valendo e se "Este computador" está ligado.
-- Se você marcar "Deixar o Claude abrir aplicativos e pastas" em "Este computador", ele abre um aplicativo já
-  instalado no seu computador pelo nome, mostra a pasta de trabalho no Finder e aponta um arquivo dela. Sem a opção
-  marcada, ele explica como ligar. Abrir arquivos, links e programas gravados na pasta continua fora.
+- Se você ligar o **acesso completo** em "Este computador", ele roda comandos no computador inteiro e abre
+  aplicativos ("abre a Calculadora"); antes de apagar, instalar ou mexer fora da pasta no que não criou, ele confirma
+  com você. Sem o acesso completo, ele explica onde ligar em vez de só recusar.
 - "Qual versão do Claude Code está instalada nesta máquina?" continua tendo resposta: como o agente não roda mais
   comandos na máquina, ele diz a versão conferida ao ligar o módulo ou no último "Testar conexão", com a data.
 
