@@ -72,7 +72,13 @@ test('regras.md: cabe no corte do backend e diz o essencial ao Claude Code', () 
   // Dois níveis, lidos do ponte.json. "pasta" (ou ausente): só a pasta, e o agente explica onde ligar o acesso completo.
   assert.match(r, /\*\*`acesso` é `"pasta"`, ou não existe:\*\* você só alcança `pasta`/);
   assert.match(r, /não tente e não responda só "não consigo"/);
-  assert.match(r, /ligue o \*\*acesso completo\*\* em \*\*Este computador\*\*/);
+  // O agente não liga sozinho: oferece o link que o app transforma em pedido (com a confirmação do sistema), quando
+  // o pedido precisa sair da pasta ou quando a pessoa pede o acesso completo. O endereço é o que o app reconhece
+  // (LINK_ACESSO_COMPLETO e LINK_SO_A_PASTA, src/shared/ponte-local.ts do meu-bot).
+  assert.match(r, /Se o pedido precisar sair da pasta \(abrir um aplicativo, mexer em outro lugar\) ou se pedirem o acesso completo/);
+  assert.ok(r.includes('[Ligar o acesso completo](https://agentesgrok.com/app/este-computador?acesso=completo)'));
+  assert.ok(r.includes('[Voltar para só a pasta](https://agentesgrok.com/app/este-computador?acesso=pasta)'));
+  assert.match(r, /Tutoriais › \*\*Acesso completo\*\*/);
   // "completo": comandos no computador inteiro, com as cautelas.
   assert.match(r, /\*\*`acesso` é `"completo"`:\*\* a pessoa deixou você rodar comandos no computador inteiro/);
   assert.match(r, /é pedido de aplicativo, mesmo que a pasta de trabalho tenha o mesmo nome: use `open -a`, não liste a pasta/);
