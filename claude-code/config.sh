@@ -11,9 +11,10 @@ MCP_SSH=ssh-mcp-stdio
 BACKEND_VERSAO_ARQ="$HOME/.local/share/meu-bot/backend/VERSION"
 BACKEND_MIN=1.18.13
 # Fora do turno do agente enquanto o módulo está ligado. Do Claude Code: rodar comando, gravar arquivo e abrir
-# subagente ou worktree nesta máquina. Do MCP `computador`: o que traria arquivo para cá (download, rsync) ou abriria
+# subagente ou worktree nesta máquina. Do MCP `computador`: o que traria arquivo para cá (download, rsync), o que
+# levaria arquivo daqui para o computador da pessoa (upload; criar arquivo lá é por comando) ou abriria
 # porta ou dispositivo daqui (forward, serial). Ler continua liberado: é por onde o agente lê o ponte.json.
-BLOQUEADAS='"Bash","BashOutput","KillShell","Write","Edit","MultiEdit","NotebookEdit","Task","Agent","Workflow","EnterWorktree","ExitWorktree","mcp__computador__ssh_download","mcp__computador__ssh_rsync","mcp__computador__ssh_forward","mcp__computador__serial_open"'
+BLOQUEADAS='"Bash","BashOutput","KillShell","Write","Edit","MultiEdit","NotebookEdit","Task","Agent","Workflow","EnterWorktree","ExitWorktree","mcp__computador__ssh_download","mcp__computador__ssh_upload","mcp__computador__ssh_rsync","mcp__computador__ssh_forward","mcp__computador__serial_open"'
 
 # $1 >= $2, as duas no formato x.y.z (o que falta conta como 0; o que não é número, também).
 versao_ge() {

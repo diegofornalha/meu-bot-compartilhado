@@ -21,7 +21,7 @@ que o backend do meu-bot lê a cada turno do perfil `agente` (`backend-colima/mo
 
 - `turno.json`: o MCP `computador` (`ssh-mcp-stdio`, com `SSH_MCP_KNOWN_HOSTS` apontando, em caminho absoluto da home
   de quem instala, para `~/.local/share/meu-bot/ponte-local/known_hosts`), a lista `bloqueadas` (comando, escrita e
-  subagente do Claude Code; do MCP, o que traria arquivo para a máquina ou abriria porta ou dispositivo dela) e
+  subagente do Claude Code; do MCP, o que levaria arquivo de uma máquina para a outra ou abriria porta ou dispositivo dela) e
   `regras: "regras.md"`. A lista está no `config.sh` (`BLOQUEADAS`).
 - `regras.md`: o que o Claude Code segue (ler o `ponte.json` que o app grava, conectar com `ssh_connect`, trabalhar só
   na pasta escolhida, nunca gravar na máquina, e o que dizer quando "Este computador" está desligado). O backend corta

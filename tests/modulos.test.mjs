@@ -121,7 +121,7 @@ test('instalar → testar → desinstalar numa pasta com espaço; os restos da 0
     assert.deepEqual(turno.mcp, { computador: { command: 'ssh-mcp-stdio', env: { SSH_MCP_KNOWN_HOSTS: path.join(tmp, '.local', 'share', 'meu-bot', 'ponte-local', 'known_hosts') } } });
     assert.ok(!JSON.stringify(turno).includes('${'), 'nada de ${VAR}: o backend trocaria por vazio');
     assert.deepEqual(turno.bloqueadas.slice(0, 8), ['Bash', 'BashOutput', 'KillShell', 'Write', 'Edit', 'MultiEdit', 'NotebookEdit', 'Task']);
-    for (const f of ['mcp__computador__ssh_download', 'mcp__computador__ssh_rsync']) assert.ok(turno.bloqueadas.includes(f), `${f} traria arquivo para a máquina`);
+    for (const f of ['mcp__computador__ssh_download', 'mcp__computador__ssh_rsync', 'mcp__computador__ssh_upload']) assert.ok(turno.bloqueadas.includes(f), `${f} levaria arquivo de uma máquina para a outra`);
     assert.ok(turno.bloqueadas.length <= 40 && turno.bloqueadas.every((f) => /^[A-Za-z][A-Za-z0-9_-]{0,99}$/.test(f)), 'o formato e o teto que o backend aceita');
     for (const f of ['Read', 'mcp__computador__ssh_connect', 'mcp__computador__ssh_exec']) assert.ok(!turno.bloqueadas.includes(f), `${f} tem de continuar liberada`);
     assert.equal(turno.regras, 'regras.md');
