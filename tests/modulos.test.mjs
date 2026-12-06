@@ -68,7 +68,11 @@ test('claude-code: sem página e sem serviço (as contas ficam nos tutoriais do 
 test('regras.md: cabe no corte do backend e diz o essencial ao Claude Code', () => {
   const r = fs.readFileSync(path.join(RAIZ, 'claude-code', 'regras.md'), 'utf8');
   assert.ok(r.trim().length <= 6000, `regras.md tem ${r.trim().length} caracteres (o backend corta em 8000)`);
-  for (const trecho of ['~/.local/share/meu-bot/ponte-local/ponte.json', 'mcp__computador__ssh_connect', '`address` = `endereco`', '`username` = `usuario`', '`key_path` = `chave`', '`ligada`', '`pasta`', 'Este computador', 'WhatsApp', 'localhost', '~/.local/share/meu-bot/modulos/claude-code/maquina.json', '`lidaEm`', 'Testar conexão']) assert.ok(r.includes(trecho), `regras.md sem "${trecho}"`);
+  for (const trecho of ['~/.local/share/meu-bot/ponte-local/ponte.json', 'mcp__computador__ssh_connect', '`address` = `endereco`', '`username` = `usuario`', '`key_path` = `chave`', '`ligada`', '`pasta`', 'Este computador', 'WhatsApp', 'localhost', '~/.local/share/meu-bot/modulos/claude-code/maquina.json', '`lidaEm`', 'Testar conexão', '`abrir`', '`abrir app "<Nome>"`', '`abrir pasta [subpasta]`', '`abrir mostrar <arquivo>`', 'Deixar o Claude abrir aplicativos e pastas', '`osascript`']) assert.ok(r.includes(trecho), `regras.md sem "${trecho}"`);
+  // Abrir é só com a chave da pessoa (`abrir: true` no ponte.json); sem ela o agente explica como ligar, não tenta.
+  assert.match(r, /Só quando `abrir` for `true` no `ponte\.json`/);
+  assert.match(r, /Se `abrir` for `false` ou não existir, não tente/);
+  assert.ok(!/não abre aplicativos nem janelas/.test(r), 'a frase antiga (nunca abre aplicativos) saiu');
 });
 
 const vivo = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
