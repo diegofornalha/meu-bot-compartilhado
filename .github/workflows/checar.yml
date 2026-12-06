@@ -1,0 +1,39 @@
+# A checagem do repositório em toda PR, rascunho incluído, nas versões do Node que alguém usa: a do workflow Entrar
+# (22), a que já vem no runner (24) e a do Mac de quem desenvolve (26). O Entrar continua decidindo o merge; este
+# workflow só mostra cedo o que ele recusaria (em 6 dez 2026 uma PR em rascunho ficou verde sem a checagem ter rodado,
+# e a falha no Node 24 só apareceu ao sair do rascunho).
+name: Checar
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checar-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24, 26]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Conferir que a checagem usa o Node pedido
+        run: |
+          node -v | grep -q "^v${{ matrix.node }}\." || { echo "node errado: $(node -v)"; exit 1; }
+          sh ferramentas/checar.sh | head -1 | grep -q " v${{ matrix.node }}\." || { echo "a checagem rodou outro Node"; sh ferramentas/checar.sh | head -1; exit 1; }
+      - name: Checar
+        run: sh ferramentas/checar.sh

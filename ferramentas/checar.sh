@@ -1,7 +1,11 @@
 #!/bin/sh
 # A prova do repositório, a mesma que o workflow Entrar roda antes de mesclar uma PR. Só lê: não muda nada.
 #   sh ferramentas/checar.sh
-RAIZ=$(cd "$(dirname "$0")/.." && pwd); cd "$RAIZ"; export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"; ERROS=0
+RAIZ=$(cd "$(dirname "$0")/.." && pwd); cd "$RAIZ"; ERROS=0
+# O Node é o que o ambiente entrega (no GitHub, o do setup-node); as pastas abaixo só entram no fim, para quem roda de
+# um lugar sem PATH (hook, launchd). Na frente, elas trocavam o Node pedido pelo que já vinha na máquina.
+export PATH="$PATH:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin"
+echo "node  $(node -v 2>/dev/null || echo ausente) ($(command -v node 2>/dev/null))"
 for f in ferramentas/*.mjs tests/*.mjs */servico/*.mjs */pagina/*.js; do
   [ -f "$f" ] || continue; node --check "$f" 2>/dev/null && echo "ok   js    $f" || { echo "ERRO js    $f"; ERROS=$((ERROS+1)); }; done
 for f in */*.sh ferramentas/*.sh; do
