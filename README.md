@@ -91,6 +91,7 @@ nova, `x` para o que quebra dado ou uso antigo. O que está na `main` é o que o
 Como no meu-bot, nenhuma pessoa é gargalo: PR de quem é do repositório entra na `main` sem ninguém apertar botão.
 
 - **Revisão Claude** (`revisao-pr.yml`) comenta a PR quando ela abre.
+- **Checar** (`checar.yml`) roda o `ferramentas/checar.sh` em toda PR, rascunho incluído, no Node 22, 24 e 26.
 - **Entrar** (`entrar.yml` + `ferramentas/entrar.mjs`) roda ao fim da revisão e a cada commit, rótulo ou título novo:
   junta a PR com a `main` de agora, roda o `ferramentas/checar.sh` no resultado e, passando, mescla, apaga o branch e
   cria as marcas de versão.
