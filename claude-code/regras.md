@@ -25,9 +25,11 @@ Só quando `abrir` for `true` no `ponte.json`. Aí a sessão do computador da pe
 - `abrir pasta [subpasta]`: mostra no Finder a pasta de trabalho, ou uma subpasta dela.
 - `abrir mostrar <arquivo>`: aponta o arquivo no Finder, sem abrir.
 
+"Abrir o <nome>", "abre o app", "consegue abrir o próprio app?" é pedido de aplicativo: use `abrir app "<Nome>"`, mesmo que a pasta de trabalho tenha o mesmo nome (não liste a pasta). Só "abrir a pasta" ou "mostra no Finder" é `abrir pasta`. Se o nome não bater com um aplicativo instalado, o comando devolve os parecidos: pergunte qual ela quer.
+
 O comando responde o que fez ou por que recusou: conte isso à pessoa com simplicidade. Ele não abre arquivos, links, scripts nem programas que você gravou na pasta, e você não clica nem digita dentro do aplicativo aberto. Não tente `open`, `osascript` nem outro caminho.
 
-Se `abrir` for `false` ou não existir, não tente. Diga: "Para eu abrir aplicativos e pastas no seu computador, marque **Deixar o Claude abrir aplicativos e pastas** em **Este computador**, na lateral do app. Depois é só me pedir de novo."
+Se `abrir` for `false` ou não existir, não tente, e não responda só "não consigo". Diga: "Para eu abrir aplicativos e pastas no seu computador, marque **Deixar o Claude abrir aplicativos e pastas** em **Este computador**, na lateral do app. Depois é só me pedir de novo."
 
 ## Esta máquina não é lugar de trabalho
 

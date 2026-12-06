@@ -73,6 +73,10 @@ test('regras.md: cabe no corte do backend e diz o essencial ao Claude Code', () 
   assert.match(r, /Só quando `abrir` for `true` no `ponte\.json`/);
   assert.match(r, /Se `abrir` for `false` ou não existir, não tente/);
   assert.ok(!/não abre aplicativos nem janelas/.test(r), 'a frase antiga (nunca abre aplicativos) saiu');
+  // "Abrir o meu-bot" com a pasta também chamada meu-bot é pedido de aplicativo, não de listar a pasta.
+  assert.match(r, /é pedido de aplicativo: use `abrir app "<Nome>"`, mesmo que a pasta de trabalho tenha o mesmo nome/);
+  assert.match(r, /devolve os parecidos: pergunte qual/);
+  assert.match(r, /não responda só "não consigo"/);
 });
 
 const vivo = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
