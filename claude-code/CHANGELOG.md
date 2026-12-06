@@ -12,6 +12,8 @@ Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versã
 - Se "Este computador" estiver desligado, o agente diz como ligar em vez de tentar outra coisa.
 - A máquina precisa do MCP de SSH (comando `ssh-mcp-stdio`); sem ele o módulo não liga e diz o que falta.
 - O teste também diz se a trava está valendo e se "Este computador" está ligado.
+- "Qual versão do Claude Code está instalada nesta máquina?" continua tendo resposta: como o agente não roda mais
+  comandos na máquina, ele diz a versão conferida ao ligar o módulo ou no último "Testar conexão", com a data.
 
 ## 0.2.0
 

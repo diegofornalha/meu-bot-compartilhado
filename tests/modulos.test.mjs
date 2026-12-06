@@ -68,7 +68,7 @@ test('claude-code: sem página e sem serviço (as contas ficam nos tutoriais do 
 test('regras.md: cabe no corte do backend e diz o essencial ao Claude Code', () => {
   const r = fs.readFileSync(path.join(RAIZ, 'claude-code', 'regras.md'), 'utf8');
   assert.ok(r.trim().length <= 6000, `regras.md tem ${r.trim().length} caracteres (o backend corta em 8000)`);
-  for (const trecho of ['~/.local/share/meu-bot/ponte-local/ponte.json', 'mcp__computador__ssh_connect', '`address` = `endereco`', '`username` = `usuario`', '`key_path` = `chave`', '`ligada`', '`pasta`', 'Este computador', 'WhatsApp', 'localhost']) assert.ok(r.includes(trecho), `regras.md sem "${trecho}"`);
+  for (const trecho of ['~/.local/share/meu-bot/ponte-local/ponte.json', 'mcp__computador__ssh_connect', '`address` = `endereco`', '`username` = `usuario`', '`key_path` = `chave`', '`ligada`', '`pasta`', 'Este computador', 'WhatsApp', 'localhost', '~/.local/share/meu-bot/modulos/claude-code/maquina.json', '`lidaEm`', 'Testar conexão']) assert.ok(r.includes(trecho), `regras.md sem "${trecho}"`);
 });
 
 const vivo = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
@@ -126,7 +126,12 @@ test('instalar → testar → desinstalar numa pasta com espaço; os restos da 0
     for (const f of ['Read', 'mcp__computador__ssh_connect', 'mcp__computador__ssh_exec']) assert.ok(!turno.bloqueadas.includes(f), `${f} tem de continuar liberada`);
     assert.equal(turno.regras, 'regras.md');
     assert.equal(fs.readFileSync(path.join(dir, 'regras.md'), 'utf8'), fs.readFileSync(path.join(pasta, 'regras.md'), 'utf8'));
-    for (const f of ['turno.json', 'regras.md']) assert.equal(fs.statSync(path.join(dir, f)).mode & 0o077, 0, `${f} só do dono`);
+    for (const f of ['turno.json', 'regras.md', 'maquina.json']) assert.equal(fs.statSync(path.join(dir, f)).mode & 0o077, 0, `${f} só do dono`);
+    // O que o agente responde sobre a máquina sem rodar comando nela: a versão do Claude Code e quando foi lida.
+    const maquina = JSON.parse(fs.readFileSync(path.join(dir, 'maquina.json'), 'utf8'));
+    assert.deepEqual([maquina.claudeCode, maquina.backend], ['2.1.312', '1.18.12']);
+    assert.match(maquina.lidaEm, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/);
+    assert.ok(Math.abs(Date.now() - Date.parse(maquina.lidaEm)) < 120_000, 'lida agora');
     assert.match(i.stdout, /^aviso: o backend desta máquina é o 1\.18\.12 e a trava de ferramentas chega no 1\.18\.13/m, 'backend velho: instala e avisa');
 
     const t = sh(m.testar);
@@ -145,7 +150,10 @@ test('instalar → testar → desinstalar numa pasta com espaço; os restos da 0
     const ponte = path.join(meuBot, 'ponte-local');
     fs.mkdirSync(ponte, { recursive: true });
     fs.writeFileSync(path.join(ponte, 'ponte.json'), JSON.stringify({ v: 1, ligada: true, porta: 43210, endereco: '127.0.0.1:43210', usuario: 'pessoa-secreta', chave: path.join(ponte, 'chave'), pasta: '/Users/pessoa-secreta/Projetos' }, null, 2));
+    // O Claude Code da máquina foi atualizado: o "Testar conexão" põe o maquina.json em dia.
+    fs.writeFileSync(claude, '#!/bin/sh\necho "2.1.400 (Claude Code)"\n', { mode: 0o755 });
     const t2 = sh(m.testar);
+    assert.deepEqual(((j) => [j.claudeCode, j.backend])(JSON.parse(fs.readFileSync(path.join(dir, 'maquina.json'), 'utf8'))), ['2.1.400', '1.18.13'], 'o teste regrava o maquina.json');
     assert.match(t2.stdout, /^ferramenta\tconta-padrao\t.*presente/m, 'com claude-global.json: presente');
     assert.match(t2.stdout, /^ferramenta\ttrava\tO agente não roda comandos nem grava arquivos nesta máquina \(backend 1\.18\.13\)$/m);
     assert.match(t2.stdout, /^ferramenta\teste-computador\tEste computador: ligado$/m);
@@ -200,7 +208,7 @@ test('instalar → testar → desinstalar numa pasta com espaço; os restos da 0
     assert.equal(d.status, 0, d.stdout + d.stderr);
     assert.match(d.stdout, new RegExp(`^${m.id}=desligado`, 'm'));
     assert.ok(!fs.existsSync(path.join(dir, 'app')), 'desligar também limpa os restos');
-    for (const f of ['turno.json', 'regras.md']) assert.ok(!fs.existsSync(path.join(dir, f)), `desligar tira o ${f}: o agente volta a ser o da máquina`);
+    for (const f of ['turno.json', 'regras.md', 'maquina.json']) assert.ok(!fs.existsSync(path.join(dir, f)), `desligar tira o ${f}: o agente volta a ser o da máquina`);
     assert.ok(fs.existsSync(path.join(tmp, 'dados')) && fs.existsSync(path.join(meuBot, 'claude-global.json')), 'desligar não apaga dados nem a conta padrão');
   } finally {
     vigia.kill('SIGKILL');

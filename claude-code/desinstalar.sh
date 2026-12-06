@@ -8,5 +8,6 @@ export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 . "$AQUI/config.sh"
 : "${MODULO_DIR:?rode pelo meu-bot (página Módulos): falta MODULO_DIR}"
 limpar_restos
-rm -f "$MODULO_DIR/turno.json" "$MODULO_DIR/turno.json.novo" "$MODULO_DIR/regras.md" "$MODULO_DIR/regras.md.novo"
+rm -f "$MODULO_DIR/turno.json" "$MODULO_DIR/turno.json.novo" "$MODULO_DIR/regras.md" "$MODULO_DIR/regras.md.novo" \
+  "$MODULO_DIR/maquina.json" "$MODULO_DIR/maquina.json.novo"
 echo "$ID=desligado (o Claude Code e as contas desta máquina continuam como estavam)"

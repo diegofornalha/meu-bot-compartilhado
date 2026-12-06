@@ -31,6 +31,18 @@ versao_ge() {
   return 0
 }
 
+# A versão do Claude Code desta máquina, pelo próprio comando (vazio = não respondeu).
+claude_versao() { claude --version 2>/dev/null </dev/null | sed -n 's/^[^0-9]*\([0-9][0-9]*\.[0-9][0-9.]*\).*/\1/p' | head -1; }
+
+# Grava o maquina.json do módulo: o que o agente responde sobre esta máquina sem rodar comando nela (o Bash daqui está
+# bloqueado). Só versões e a hora da leitura (UTC); instalar e "Testar conexão" regravam. $1 = versão do Claude Code.
+gravar_maquina() {
+  GM_C=$(printf '%s' "$1" | tr -cd '0-9.'); GM_B=$(backend_versao)
+  GM_T="$MODULO_DIR/maquina.json.novo"
+  ( umask 077; printf '{ "claudeCode": "%s", "backend": "%s", "lidaEm": "%s" }\n' "$GM_C" "$GM_B" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >"$GM_T" )
+  mv -f "$GM_T" "$MODULO_DIR/maquina.json"
+}
+
 # A versão do backend desta máquina (vazio = não achou o arquivo).
 backend_versao() { [ -f "$BACKEND_VERSAO_ARQ" ] && head -c 20 "$BACKEND_VERSAO_ARQ" | tr -cd '0-9.' || true; }
 

@@ -10,9 +10,11 @@ export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 . "$AQUI/config.sh"
 DIR="${MODULO_DIR:-$HOME/.local/share/meu-bot/modulos/$ID}"
 command -v claude >/dev/null 2>&1 || { echo "teste=erro o Claude Code não está instalado nesta máquina (comando claude não encontrado)"; exit 0; }
-V=$(claude --version 2>/dev/null </dev/null | sed -n 's/^[^0-9]*\([0-9][0-9]*\.[0-9][0-9.]*\).*/\1/p' | head -1)
+V=$(claude_versao)
 [ -n "$V" ] || { echo "teste=erro o comando claude não respondeu a versão (rode claude --version na máquina para ver o erro)"; exit 0; }
 printf 'ferramenta\tclaude\tClaude Code %s\n' "$V"
+# O teste também põe em dia o que o agente responde sobre esta máquina (maquina.json), se o módulo está instalado.
+if [ -f "$DIR/turno.json" ]; then MODULO_DIR="$DIR"; gravar_maquina "$V" 2>/dev/null || true; fi
 if [ -f "$CONTA_PADRAO" ]; then
   printf 'ferramenta\tconta-padrao\tConta padrão da máquina: presente (a do administrador, servida a todos)\n'
 else

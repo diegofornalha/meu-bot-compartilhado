@@ -16,8 +16,8 @@ As contas do Claude (a padrão do administrador e as próprias de quem usa) apar
 
 ### Como o agente chega ao computador da pessoa (0.3.0)
 
-O `instalar.sh` grava na pasta do módulo na máquina (`~/.local/share/meu-bot/modulos/claude-code/`) dois arquivos que
-o backend do meu-bot lê a cada turno do perfil `agente` (`backend-colima/modulos.js`):
+O `instalar.sh` grava na pasta do módulo na máquina (`~/.local/share/meu-bot/modulos/claude-code/`) os dois arquivos
+que o backend do meu-bot lê a cada turno do perfil `agente` (`backend-colima/modulos.js`) e um que o agente lê:
 
 - `turno.json`: o MCP `computador` (`ssh-mcp-stdio`, com `SSH_MCP_KNOWN_HOSTS` apontando, em caminho absoluto da home
   de quem instala, para `~/.local/share/meu-bot/ponte-local/known_hosts`), a lista `bloqueadas` (comando, escrita e
@@ -27,8 +27,12 @@ o backend do meu-bot lê a cada turno do perfil `agente` (`backend-colima/modulo
   na pasta escolhida, nunca gravar na máquina, e o que dizer quando "Este computador" está desligado). O backend corta
   em 8000 caracteres; o teste do repositório segura em 6000.
 
+- `maquina.json`: `{ claudeCode, backend, lidaEm }`. Com o Bash da máquina bloqueado, é daqui que o agente responde
+  "qual versão do Claude Code está instalada?", dizendo a data da leitura. O instalador grava e o "Testar conexão"
+  regrava.
+
 `bloqueadas` só vale no backend 1.18.13 ou mais novo. Com um mais velho o módulo liga do mesmo jeito, e o instalador
-e o "Testar conexão" avisam que o agente ainda consegue gravar na máquina. Desligar apaga os dois arquivos.
+e o "Testar conexão" avisam que o agente ainda consegue gravar na máquina. Desligar apaga os três arquivos.
 
 Portas do produto: bloco `887x` (o app usa 8870 e 8871; página de módulo, se um dia houver, de 8875 em diante).
 
@@ -41,7 +45,8 @@ modulos.json                 a ficha do produto e de cada módulo (o que a pági
 claude-code/                 a pasta do módulo (o `id` dele); por SSH só ela é copiada para a máquina
   config.sh                  o ID, a lista de ferramentas bloqueadas, o turno.json e a limpeza dos restos da 0.1.0,
                              divididos pelos três scripts
-  instalar.sh                liga: confere os comandos node, claude e ssh-mcp-stdio; grava turno.json e regras.md;
+  instalar.sh                liga: confere os comandos node, claude e ssh-mcp-stdio; grava turno.json, regras.md e
+                             maquina.json;
                              não sobe nada
   desinstalar.sh             desliga: apaga turno.json e regras.md, limpa restos; nunca apaga dados nem mexe em conta
   testar.sh                  "Testar conexão": a versão do claude, a conta padrão, o MCP de SSH, o turno.json, a

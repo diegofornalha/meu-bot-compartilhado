@@ -1,8 +1,9 @@
 #!/bin/sh
 # Liga o módulo: a partir daqui o Claude Code desta máquina compartilhada trabalha no computador da pessoa, pela ponte
 # "Este computador" do app, e não grava nada aqui. Não sobe serviço nenhum: confere os requisitos (comandos node, claude
-# e ssh-mcp-stdio) e grava na pasta do módulo o turno.json (o MCP `computador`, as ferramentas bloqueadas) e o
-# regras.md, que o backend do meu-bot lê a cada turno do agente. Também limpa o que a versão com página (0.1.0) deixou.
+# e ssh-mcp-stdio) e grava na pasta do módulo o turno.json (o MCP `computador`, as ferramentas bloqueadas), o regras.md,
+# que o backend do meu-bot lê a cada turno do agente, e o maquina.json (a versão do Claude Code, para o agente responder
+# sem rodar comando aqui). Também limpa o que a versão com página (0.1.0) deixou.
 # Quem roda é o meu-bot (página Módulos), neste Mac ou por SSH numa cópia desta pasta: nada aqui olha para fora dela.
 # Recebe MODULO_DIR (pasta do módulo na máquina). Pode rodar de novo à vontade: versão nova chama de novo.
 set -eu
@@ -21,6 +22,9 @@ cp -f "$AQUI/regras.md" "$MODULO_DIR/regras.md.novo"
 chmod 600 "$MODULO_DIR/regras.md.novo"
 mv -f "$MODULO_DIR/regras.md.novo" "$MODULO_DIR/regras.md"
 gravar_turno
+# O que o agente responde sobre esta máquina (ele não roda comando aqui): a versão do Claude Code, lida agora.
+C=$(claude_versao)
+[ -z "$C" ] || gravar_maquina "$C"
 V=$(backend_versao)
 if [ -z "$V" ]; then
   echo "aviso: não achei a versão do backend do meu-bot nesta máquina; a trava de ferramentas precisa do backend $BACKEND_MIN ou mais novo"
