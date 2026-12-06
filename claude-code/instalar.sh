@@ -10,7 +10,7 @@ export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 : "${MODULO_DIR:?rode pelo meu-bot (página Módulos): falta MODULO_DIR}"
 : "${MODULO_PAGINA_TOKEN:?rode pelo meu-bot (página Módulos): falta MODULO_PAGINA_TOKEN}"
 command -v node >/dev/null 2>&1 || { echo "falta o Node 20 ou mais novo nesta máquina (comando node)"; exit 2; }
-PRODUTO=${MODULO_PRODUTO:-meu-bot-exemplo}
+PRODUTO=${MODULO_PRODUTO:-meu-bot-compartilhado}
 # Os dados ficam fora da pasta do módulo e do repositório: baixar, atualizar ou desligar nunca apaga trabalho.
 DADOS=${MODULO_DADOS:-$HOME/.local/share/$PRODUTO}
 mkdir -p "$MODULO_DIR" "$DADOS"

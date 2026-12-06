@@ -1,50 +1,58 @@
 {
-  "produto": "meu-bot-exemplo",
+  "produto": "meu-bot-compartilhado",
   "modulos": [
     {
-      "id": "exemplo",
-      "rotulo": "Exemplo",
-      "descricao": "Módulo de exemplo: sobe uma página própria na máquina e mostra uma saudação. Troque por o que o seu módulo faz, em uma ou duas frases.",
+      "id": "claude-code",
+      "rotulo": "Claude Code",
+      "descricao": "O Claude Code desta máquina compartilhada: a versão instalada, a conta padrão que vem do administrador e as contas próprias que você incluiu.",
       "versao": "0.1.0",
-      "pasta": "exemplo",
+      "pasta": "claude-code",
       "instalar": "instalar.sh",
       "desinstalar": "desinstalar.sh",
       "testar": "testar.sh",
-      "categoria": "Exemplo",
+      "categoria": "Claude Code",
       "exemplos": [
-        "Abra a página do Exemplo e me diga o que ela mostra.",
-        "Troque a saudação do Exemplo para \"Bom dia\"."
-      ],
-      "opcoes": [
-        {
-          "chave": "SAUDACAO",
-          "rotulo": "Saudação",
-          "tipo": "texto",
-          "padrao": "Olá",
-          "ajuda": "O texto que a página mostra no topo. Serve de exemplo de opção: a página lê a cada visita."
-        }
+        "Qual conta do Claude Code esta máquina está usando agora?",
+        "Quero incluir a minha conta do Claude nesta máquina: me diga o passo a passo."
       ],
       "pagina": {
-        "rotulo": "Página do Exemplo",
-        "porta": 8845,
+        "rotulo": "Claude Code",
+        "porta": 8875,
         "caminho": "/"
       },
       "guia": {
-        "paraQue": "Mostrar como um módulo com página própria funciona, do instalador ao teste.",
+        "paraQue": "Ver, num lugar só, o Claude Code que você usa nesta máquina compartilhada e com qual conta.",
         "cuidados": [
-          "Os dados do módulo ficam fora da pasta dele: desligar ou atualizar nunca apaga nada."
+          "A página só lê: não entra em conta, não sai de conta e não mostra nenhuma chave.",
+          "A conta padrão é do administrador da máquina e serve a todos; as contas próprias ficam só no seu usuário."
         ],
         "texto": [
-          "Ligue o módulo, teste a conexão e abra a página. A saudação vem das opções do módulo."
+          "Ligue o módulo e abra a página. Ela mostra a versão do Claude Code, a conta padrão da máquina e as contas próprias incluídas neste usuário."
         ]
       },
       "passos": [
-        { "id": "ligar", "titulo": "Ligue o módulo", "texto": "O instalador sobe a página na máquina.", "conclui": "ligado" },
-        { "id": "testar", "titulo": "Teste a conexão", "texto": "O teste confere que a página responde.", "conclui": "testado" },
-        { "id": "abrir", "titulo": "Abra a página", "texto": "Clique em Abrir e veja a saudação.", "conclui": "manual" }
+        {
+          "id": "ligar",
+          "titulo": "Ligue o módulo",
+          "texto": "O instalador sobe a página na máquina.",
+          "conclui": "ligado"
+        },
+        {
+          "id": "testar",
+          "titulo": "Teste a conexão",
+          "texto": "O teste confere que a página responde e que o Claude Code está instalado.",
+          "conclui": "testado"
+        },
+        {
+          "id": "abrir",
+          "titulo": "Abra a página",
+          "texto": "Clique em Abrir e confira a conta em uso.",
+          "conclui": "manual"
+        }
       ],
       "requisitos": [
-        "Node 20 ou mais novo na máquina (comando node)"
+        "Node 20 ou mais novo na máquina (comando node)",
+        "Claude Code instalado na máquina (comando claude)"
       ]
     }
   ]

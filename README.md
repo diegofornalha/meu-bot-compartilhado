@@ -1,38 +1,25 @@
-# meu-bot-modulos-modelo
+# meu-bot-compartilhado
 
-O modelo de um **produto de módulos** do [meu-bot](https://github.com/diegofornalha/meu-bot): um repositório que o app
-baixa com git e mostra na página Módulos. Traz um módulo de exemplo que funciona (uma página própria na máquina), os
-testes do contrato e a esteira de "PR entra sozinha". Produto novo nasce daqui.
+Os módulos do **meu-bot-compartilhado**, o **Claude Code Compartilhado (CCC)**: um produto de módulos do
+[meu-bot](https://github.com/diegofornalha/meu-bot). O app que os abre é o
+[meu-bot-compartilhado-app](https://github.com/diegofornalha/meu-bot-compartilhado-app), que entra direto na máquina
+compartilhada e mostra a página Módulos dela.
 
-O app que abre o produto é outra peça, no repositório dele: o **app derivado**, que nasce do
-[meu-bot-derivado-modelo](https://github.com/diegofornalha/meu-bot-derivado-modelo). A ordem inteira (módulos, add-on,
-app, release e site) está na skill `novo-modulo` do meu-bot.
+## Módulos
 
-## Criar um produto a partir daqui
+| módulo | o que faz | página |
+|---|---|---|
+| `claude-code` | Mostra o Claude Code da máquina: a versão, a conta padrão (a do administrador, servida a todos) e as contas próprias de quem usa. Só lê; nenhuma chave aparece | `127.0.0.1:8875` |
 
-1. **Criar o repositório.** O nome é o do produto, `meu-bot-<nome>` (é também o add-on na licença):
-   `gh repo create diegofornalha/meu-bot-<nome> --private --template diegofornalha/meu-bot-modulos-modelo --clone`
-2. **`modulos.json`:** troque `produto` por `meu-bot-<nome>` e descreva o seu módulo (`id`, `rotulo`, `descricao`,
-   `categoria`, `exemplos`, `opcoes`, `guia`, `passos`, `requisitos`). A `pagina.porta` é a do bloco de portas do
-   produto (a skill `novo-modulo` diz qual está livre).
-3. **A pasta do módulo:** renomeie `exemplo/` para o `id` do módulo e acerte `ID` e `PORTA` no `config.sh` dela. Nos
-   três scripts e no `servico/servidor.mjs`, troque `meu-bot-exemplo` (o padrão usado fora do app) pelo seu produto.
-4. **O que o módulo faz:** a API em `servico/servidor.mjs` (depois do comentário "A API do módulo começa aqui") e a
-   página em `pagina/`. O `tests/modulos.test.mjs` importa `../exemplo/servico/licenca.mjs`: acerte o caminho.
-5. **Licença:** produto pago liga `EXIGE_LICENCA` no `servidor.mjs` (a API passa a responder só com o add-on na
-   licença da máquina). Produto sem licença deixa desligado.
-6. **Provar:** `sh ferramentas/checar.sh`. Tem de terminar em `erros: 0`.
-7. **Segredo da revisão:** `gh secret set CLAUDE_CODE_OAUTH_TOKEN` no repositório novo. Sem ele a PR entra só com a
-   checagem.
+Portas do produto: bloco `887x` (o app usa 8870 e 8871; as páginas dos módulos, de 8875 em diante).
 
-Mais de um módulo no mesmo produto: uma pasta por módulo (cópia da primeira), uma entrada a mais no `modulos.json`,
-uma porta diferente para cada página.
+Prova: `sh ferramentas/checar.sh` tem de terminar em `erros: 0`.
 
 ## O que tem aqui
 
 ```
 modulos.json                 a ficha do produto e de cada módulo (o que a página Módulos mostra)
-exemplo/                     a pasta do módulo (o `id` dele); por SSH só ela é copiada para a máquina
+claude-code/                 a pasta do módulo (o `id` dele); por SSH só ela é copiada para a máquina
   config.sh                  ID e PORTA, divididos pelos três scripts
   instalar.sh                liga: copia serviço e página para a pasta do módulo na máquina e sobe a página
   desinstalar.sh             desliga: para a página; nunca apaga dados
@@ -87,8 +74,8 @@ Como no meu-bot, nenhuma pessoa é gargalo: PR de quem é do repositório entra 
 
 ```sh
 D=$(mktemp -d); echo tokenDeTeste > "$D/pagina.token"
-MODULO_DIR="$D" MODULO_PAGINA_TOKEN="$D/pagina.token" MODULO_DADOS="$D/dados" sh exemplo/instalar.sh
+MODULO_DIR="$D" MODULO_PAGINA_TOKEN="$D/pagina.token" MODULO_DADOS="$D/dados" sh claude-code/instalar.sh
 open "http://127.0.0.1:8845/?token=tokenDeTeste"
-MODULO_DIR="$D" sh exemplo/testar.sh
-MODULO_DIR="$D" sh exemplo/desinstalar.sh
+MODULO_DIR="$D" sh claude-code/testar.sh
+MODULO_DIR="$D" sh claude-code/desinstalar.sh
 ```

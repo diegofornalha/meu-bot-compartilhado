@@ -1,6 +1,6 @@
 # O que os três scripts dividem. O ID e a PORTA são os do modulos.json (o tests/modulos.test.mjs confere que batem).
-ID=exemplo
-PORTA=${PORTA_DE_TESTE:-8845}
+ID=claude-code
+PORTA=${PORTA_DE_TESTE:-8875}
 
 # Para o serviço: primeiro o vigia (que mataria e subiria a página de novo), depois espera a porta soltar.
 parar() {

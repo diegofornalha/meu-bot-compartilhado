@@ -9,7 +9,7 @@ import path from 'node:path';
 import net from 'node:net';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { produtoOk, createLicenca } from '../exemplo/servico/licenca.mjs';
+import { produtoOk, createLicenca } from '../claude-code/servico/licenca.mjs';
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const manifesto = JSON.parse(fs.readFileSync(path.join(RAIZ, 'modulos.json'), 'utf8'));
@@ -57,7 +57,7 @@ test('versão: o modulos.json e a seção de cima do CHANGELOG.md de cada módul
 });
 
 test('licença: só libera com o produto na lista e sem vencer; sem backend, a última boa vale por 10 min', async () => {
-  const P = 'meu-bot-exemplo';
+  const P = 'meu-bot-compartilhado';
   assert.equal(produtoOk(null, P), false);
   assert.equal(produtoOk({ produtos: ['meu-bot'] }, P), false);
   assert.equal(produtoOk({ produtos: [P] }, P), true);
@@ -72,7 +72,7 @@ test('licença: só libera com o produto na lista e sem vencer; sem backend, a �
 
 const portaLivre = () => new Promise((ok) => { const s = net.createServer().listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => ok(p)); }); });
 
-test('instalar → página só com token → testar → opção → desinstalar, numa pasta com espaço', async () => {
+test('instalar → página só com token → estado do Claude Code → testar → desinstalar, numa pasta com espaço', async () => {
   const m = manifesto.modulos.find((x) => x.pagina);
   const pasta = path.join(RAIZ, m.pasta || m.id);
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'modulo com espaco '));
@@ -81,6 +81,13 @@ test('instalar → página só com token → testar → opção → desinstalar,
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'pagina.token'), token, { mode: 0o600 });
   const env = { ...process.env, HOME: tmp, PORTA_DE_TESTE: String(porta), MODULO_ID: m.id, MODULO_PRODUTO: manifesto.produto, MODULO_VERSAO: m.versao, MODULO_DIR: dir, MODULO_OPCOES: path.join(dir, 'opcoes.json'), MODULO_PAGINA_TOKEN: path.join(dir, 'pagina.token'), MODULO_DADOS: path.join(tmp, 'dados') };
+  // A máquina de mentira: um comando claude, a conta padrão do administrador e o registro de contas do meu-bot.
+  fs.mkdirSync(path.join(tmp, '.local', 'bin'), { recursive: true });
+  fs.writeFileSync(path.join(tmp, '.local', 'bin', 'claude'), '#!/bin/sh\necho "2.1.312 (Claude Code)"\n', { mode: 0o755 });
+  const meuBot = path.join(tmp, '.local', 'share', 'meu-bot');
+  fs.mkdirSync(meuBot, { recursive: true });
+  fs.writeFileSync(path.join(meuBot, 'claude-global.json'), JSON.stringify({ url: 'http://127.0.0.1:18780', chave: 'CHAVE-SECRETA', email: 'root@exemplo.com' }));
+  fs.writeFileSync(path.join(meuBot, 'contas-claude.json'), JSON.stringify({ versao: 1, contas: [{ id: 'c1', rotulo: 'Minha conta', email: 'eu@exemplo.com', ativa: true }, { id: 'padrao', rotulo: 'Login padrão', email: null }] }));
   const sh = (script) => spawnSync('sh', [path.join(pasta, script)], { cwd: pasta, env, encoding: 'utf8', timeout: 60_000 });
   const base = `http://127.0.0.1:${porta}`;
   try {
@@ -104,10 +111,12 @@ test('instalar → página só com token → testar → opção → desinstalar,
     assert.equal((await fetch(`${base}/../../etc/passwd`, { headers: { cookie: cookie.split(';')[0] } })).status, 404);
 
     const bearer = { headers: { authorization: `Bearer ${token}` } };
-    assert.deepEqual(await (await fetch(`${base}/api/saude`, bearer)).json(), { ok: true, licenca: true, versao: m.versao });
-    assert.equal((await (await fetch(`${base}/api/estado`, bearer)).json()).saudacao, 'Olá', 'sem opções: o padrão');
-    fs.writeFileSync(path.join(dir, 'opcoes.json'), JSON.stringify({ SAUDACAO: 'Bom dia' }));
-    assert.equal((await (await fetch(`${base}/api/estado`, bearer)).json()).saudacao, 'Bom dia', 'opção salva vale sem reiniciar');
+    assert.deepEqual(await (await fetch(`${base}/api/saude`, bearer)).json(), { ok: true, licenca: true, versao: m.versao, claude: true });
+    const e = await (await fetch(`${base}/api/estado`, bearer)).json();
+    assert.equal(e.claude, '2.1.312', 'a versão vem do comando claude da máquina');
+    assert.deepEqual(e.global, { email: 'root@exemplo.com' }, 'da conta padrão só o e-mail');
+    assert.deepEqual(e.proprias, [{ rotulo: 'Minha conta', email: 'eu@exemplo.com', ativa: true }, { rotulo: 'Login padrão', email: null, ativa: true }]);
+    assert.ok(!JSON.stringify(e).includes('CHAVE-SECRETA') && !JSON.stringify(e).includes('18780'), 'a chave e o endereço do intermediário nunca saem pela página');
 
     const t = sh(m.testar);
     assert.match(t.stdout, /^ferramenta\t[A-Za-z0-9_.:-]+\t.+$/m, 'uma linha de ferramenta');

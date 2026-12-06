@@ -10,13 +10,14 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { execFile } from 'node:child_process';
 import { createLicenca } from './licenca.mjs';
 
 /** true = a API só responde se o produto estiver na licença da máquina (add-on pago). false = basta o módulo estar ligado. */
 const EXIGE_LICENCA = false;
 
-const PORTA = Number(process.env.PORTA || 8845);
-const PRODUTO = process.env.MODULO_PRODUTO || 'meu-bot-exemplo';
+const PORTA = Number(process.env.PORTA || 8875);
+const PRODUTO = process.env.MODULO_PRODUTO || 'meu-bot-compartilhado';
 const VERSAO = process.env.MODULO_VERSAO || '';
 const TOKEN_ARQ = process.env.MODULO_PAGINA_TOKEN || '';
 const OPCOES_ARQ = process.env.MODULO_OPCOES || '';
@@ -72,6 +73,36 @@ function servirArquivo(res, rota) {
   res.end(dados);
 }
 
+const MEU_BOT = process.env.MEU_BOT_DADOS || path.join(os.homedir(), '.local', 'share', 'meu-bot');
+const lerJson = (arq) => { try { return JSON.parse(fs.readFileSync(arq, 'utf8')); } catch { return null; } };
+const emailOk = (e) => (typeof e === 'string' && /^[^@\s]+@[^@\s]+$/.test(e) ? e : null);
+
+/** A versão do Claude Code desta máquina ("2.1.312"); null = o comando claude não existe ou não respondeu. Guardada por 1 min. */
+let versaoCache = { em: 0, valor: null };
+function versaoDoClaude() {
+  if (Date.now() - versaoCache.em < 60_000) return Promise.resolve(versaoCache.valor);
+  return new Promise((resolve) => {
+    const PATH = [path.join(os.homedir(), '.local', 'bin'), '/opt/homebrew/bin', '/usr/local/bin', process.env.PATH || ''].join(':');
+    execFile(process.env.CLAUDE_BIN || 'claude', ['--version'], { timeout: 8000, env: { ...process.env, PATH } }, (erro, saida) => {
+      const m = erro ? null : /(\d+\.\d+\.\d+)/.exec(String(saida));
+      versaoCache = { em: Date.now(), valor: m ? m[1] : null };
+      resolve(versaoCache.valor);
+    });
+  });
+}
+/** A conta padrão da máquina (o Claude Code do administrador, servido a todos). Só o e-mail: a chave nunca sai do arquivo. */
+function contaGlobal() {
+  const g = lerJson(path.join(MEU_BOT, 'claude-global.json'));
+  return g !== null && typeof g === 'object' && typeof g.url === 'string' && typeof g.chave === 'string' ? { email: emailOk(g.email) } : null;
+}
+/** As contas próprias que a pessoa incluiu neste usuário (o registro do meu-bot): nome, e-mail e se está ativa. */
+function contasProprias() {
+  const r = lerJson(path.join(MEU_BOT, 'contas-claude.json'));
+  const contas = r !== null && typeof r === 'object' && Array.isArray(r.contas) ? r.contas : [];
+  return contas.filter((c) => c !== null && typeof c === 'object' && typeof c.id === 'string' && c.global !== true)
+    .slice(0, 20).map((c) => ({ rotulo: String(c.rotulo || c.id).slice(0, 60), email: emailOk(c.email), ativa: c.ativa !== false }));
+}
+
 const servidor = http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, `http://127.0.0.1:${PORTA}`);
@@ -86,13 +117,12 @@ const servidor = http.createServer(async (req, res) => {
 
     if (EXIGE_LICENCA) await licenca.atualizar();
     const comLicenca = !EXIGE_LICENCA || licenca.ok();
-    if (u.pathname === '/api/saude') return json(res, 200, { ok: true, licenca: comLicenca, versao: VERSAO });
+    if (u.pathname === '/api/saude') return json(res, 200, { ok: true, licenca: comLicenca, versao: VERSAO, claude: (await versaoDoClaude()) !== null });
     if (u.pathname.startsWith('/api/') && !comLicenca) return json(res, 403, { erro: 'a licença desta máquina não tem este produto', codigo: 'sem_licenca' });
 
-    // A API do módulo começa aqui. Troque pelo que o seu módulo faz.
+    // A API do módulo: só leitura. Nenhuma chave nem token sai daqui.
     if (u.pathname === '/api/estado' && req.method === 'GET') {
-      const o = opcoes();
-      return json(res, 200, { saudacao: typeof o.SAUDACAO === 'string' && o.SAUDACAO.trim() ? o.SAUDACAO.trim().slice(0, 80) : 'Olá', produto: PRODUTO, versao: VERSAO, dados: DADOS });
+      return json(res, 200, { claude: await versaoDoClaude(), global: contaGlobal(), proprias: contasProprias(), usuario: os.userInfo().username, maquina: os.hostname(), produto: PRODUTO, versao: VERSAO });
     }
     if (u.pathname.startsWith('/api/')) return json(res, 404, { erro: 'não encontrado' });
     if (req.method !== 'GET') return json(res, 405, { erro: 'método não aceito' });
