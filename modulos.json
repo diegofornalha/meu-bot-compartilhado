@@ -4,49 +4,45 @@
     {
       "id": "claude-code",
       "rotulo": "Claude Code",
-      "descricao": "O Claude Code desta máquina compartilhada: a versão instalada, a conta padrão que vem do administrador e as contas próprias que você incluiu.",
-      "versao": "0.1.0",
+      "descricao": "Marca que esta máquina compartilhada tem o Claude Code Compartilhado e confere que o Claude Code está instalado. As contas ficam na lateral, em Tutoriais › Mais contas do Claude.",
+      "versao": "0.2.0",
       "pasta": "claude-code",
       "instalar": "instalar.sh",
       "desinstalar": "desinstalar.sh",
       "testar": "testar.sh",
       "categoria": "Claude Code",
       "exemplos": [
-        "Qual conta do Claude Code esta máquina está usando agora?",
+        "Qual versão do Claude Code está instalada nesta máquina?",
         "Quero incluir a minha conta do Claude nesta máquina: me diga o passo a passo."
       ],
-      "pagina": {
-        "rotulo": "Claude Code",
-        "porta": 8875,
-        "caminho": "/"
-      },
       "guia": {
-        "paraQue": "Ver, num lugar só, o Claude Code que você usa nesta máquina compartilhada e com qual conta.",
+        "paraQue": "Marcar que esta máquina tem o Claude Code Compartilhado. As contas do Claude você vê e inclui na lateral, em Tutoriais › Mais contas do Claude.",
         "cuidados": [
-          "A página só lê: não entra em conta, não sai de conta e não mostra nenhuma chave.",
+          "O módulo não tem página e não deixa nada rodando: não entra em conta, não sai de conta e não lê nenhuma chave.",
           "A conta padrão é do administrador da máquina e serve a todos; as contas próprias ficam só no seu usuário."
         ],
         "texto": [
-          "Ligue o módulo e abra a página. Ela mostra a versão do Claude Code, a conta padrão da máquina e as contas próprias incluídas neste usuário."
+          "Ligue o módulo e teste a conexão: o teste diz a versão do Claude Code e se a máquina tem a conta padrão do administrador.",
+          "Para ver as contas ou incluir a sua, abra na lateral Tutoriais › Mais contas do Claude. Se ainda não entrou em nenhuma, comece por Tutoriais › Entrar no Claude."
         ]
       },
       "passos": [
         {
           "id": "ligar",
           "titulo": "Ligue o módulo",
-          "texto": "O instalador sobe a página na máquina.",
+          "texto": "O instalador confere que o Node e o Claude Code estão na máquina. Nada fica rodando.",
           "conclui": "ligado"
         },
         {
           "id": "testar",
           "titulo": "Teste a conexão",
-          "texto": "O teste confere que a página responde e que o Claude Code está instalado.",
+          "texto": "O teste confere que o comando claude responde e diz se a máquina tem a conta padrão do administrador.",
           "conclui": "testado"
         },
         {
-          "id": "abrir",
-          "titulo": "Abra a página",
-          "texto": "Clique em Abrir e confira a conta em uso.",
+          "id": "contas",
+          "titulo": "Veja as contas do Claude",
+          "texto": "Na lateral, abra Tutoriais › Mais contas do Claude: lá aparecem a conta em uso e como incluir a sua.",
           "conclui": "manual"
         }
       ],

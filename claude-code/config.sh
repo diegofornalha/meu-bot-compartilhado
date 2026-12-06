@@ -1,11 +1,18 @@
-# O que os três scripts dividem. O ID e a PORTA são os do modulos.json (o tests/modulos.test.mjs confere que batem).
+# O que os três scripts dividem. O ID é o do modulos.json (o tests/modulos.test.mjs confere que bate).
 ID=claude-code
-PORTA=${PORTA_DE_TESTE:-8875}
+CONTA_PADRAO="$HOME/.local/share/meu-bot/claude-global.json"
 
-# Para o serviço: primeiro o vigia (que mataria e subiria a página de novo), depois espera a porta soltar.
-parar() {
+# Até a 0.1.0 o módulo subia uma página própria (vigia em servico.pid, cópia em app/). Quem atualiza ou desliga vindo
+# dela para o vigia (que leva a página junto) e apaga o que ficou. Sem restos, não faz nada. Nunca toca em dados.
+limpar_restos() {
   PIDF="$MODULO_DIR/servico.pid"
-  if [ -f "$PIDF" ]; then kill "$(cat "$PIDF")" 2>/dev/null || true; rm -f "$PIDF"; fi
-  i=0; while [ $i -lt 20 ] && porta_aberta; do sleep 0.25; i=$((i+1)); done
+  if [ -f "$PIDF" ]; then
+    P=$(tr -cd '0-9' <"$PIDF")
+    # Só mata se o PID ainda é o vigia da página (o número pode ter sido reaproveitado por outro processo).
+    if [ -n "$P" ] && ps -p "$P" -o command= 2>/dev/null | grep -q 'servidor\.mjs'; then
+      kill "$P" 2>/dev/null || true
+      i=0; while [ $i -lt 20 ] && kill -0 "$P" 2>/dev/null; do sleep 0.25; i=$((i+1)); done
+    fi
+  fi
+  rm -rf "$PIDF" "$MODULO_DIR/servico.log" "$MODULO_DIR/app" "$MODULO_DIR/app.novo" "$MODULO_DIR/pagina.token"
 }
-porta_aberta() { node -e 'require("net").connect(+process.argv[1],"127.0.0.1").on("connect",()=>process.exit(0)).on("error",()=>process.exit(1))' "$PORTA" 2>/dev/null; }

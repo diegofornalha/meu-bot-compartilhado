@@ -9,9 +9,12 @@ compartilhada e mostra a página Módulos dela.
 
 | módulo | o que faz | página |
 |---|---|---|
-| `claude-code` | Mostra o Claude Code da máquina: a versão, a conta padrão (a do administrador, servida a todos) e as contas próprias de quem usa. Só lê; nenhuma chave aparece | `127.0.0.1:8875` |
+| `claude-code` | Marca que a máquina tem o Claude Code Compartilhado e confere que o Claude Code está instalado. Não deixa nada rodando; nenhuma chave é lida | não tem |
 
-Portas do produto: bloco `887x` (o app usa 8870 e 8871; as páginas dos módulos, de 8875 em diante).
+As contas do Claude (a padrão do administrador e as próprias de quem usa) aparecem no próprio meu-bot, na lateral
+**Tutoriais**: "Entrar no Claude" e "Mais contas do Claude". Por isso o módulo não tem página desde a 0.2.0.
+
+Portas do produto: bloco `887x` (o app usa 8870 e 8871; página de módulo, se um dia houver, de 8875 em diante).
 
 Prova: `sh ferramentas/checar.sh` tem de terminar em `erros: 0`.
 
@@ -20,13 +23,11 @@ Prova: `sh ferramentas/checar.sh` tem de terminar em `erros: 0`.
 ```
 modulos.json                 a ficha do produto e de cada módulo (o que a página Módulos mostra)
 claude-code/                 a pasta do módulo (o `id` dele); por SSH só ela é copiada para a máquina
-  config.sh                  ID e PORTA, divididos pelos três scripts
-  instalar.sh                liga: copia serviço e página para a pasta do módulo na máquina e sobe a página
-  desinstalar.sh             desliga: para a página; nunca apaga dados
-  testar.sh                  "Testar conexão": termina em teste=ok ou teste=erro <motivo>
-  servico/servidor.mjs       a página e a API, só em 127.0.0.1, só com o token (Node puro, sem npm)
-  servico/licenca.mjs        confere o produto na licença da máquina (usado com EXIGE_LICENCA)
-  pagina/                    index.html, app.js, style.css
+  config.sh                  o ID e a limpeza dos restos da 0.1.0, divididos pelos três scripts
+  instalar.sh                liga: confere os comandos node e claude; não sobe nada
+  desinstalar.sh             desliga: limpa restos; nunca apaga dados nem mexe em conta
+  testar.sh                  "Testar conexão": a versão do claude e se há conta padrão; termina em teste=ok ou
+                             teste=erro <motivo>
   CHANGELOG.md               o que mudou em cada versão do módulo
 ferramentas/checar.sh        a prova: sintaxe, versões e testes
 ferramentas/entrar.mjs       prova e mescla as PRs prontas (rodado pelo workflow Entrar)
@@ -39,13 +40,13 @@ tests/modulos.test.mjs       o contrato do manifesto e uma instalação de verda
 - **A pasta do módulo se basta.** Neste Mac o app roda os scripts na cópia baixada; em outra máquina (Linux, ou o WSL
   de um Windows) ele copia **só a pasta do módulo** por SSH. Nada nos scripts olha para fora dela, e tudo roda em `sh`
   no macOS e no Linux.
-- **A página só existe em `127.0.0.1` e só com o token.** O app cria o token ao ligar o módulo e passa o arquivo em
-  `MODULO_PAGINA_TOKEN`. A primeira visita chega com `?token=`, vira cookie `HttpOnly` e o endereço fica limpo.
-- **A página não fala com o app**, exceto por `window.open("/__meu-bot/acao?acao=chat&texto=…")`, que só preenche a
-  caixa do chat.
-- **Os dados ficam fora** da pasta do módulo e do repositório, em `~/.local/share/<produto>`: atualizar, baixar de novo
-  ou desligar nunca apaga trabalho.
-- **O instalador roda quantas vezes for preciso**: versão nova e opção salva chamam de novo.
+- **Nenhum módulo tem página hoje.** Sem `pagina` no `modulos.json` o app não mostra **Abrir** nem cria token. Um
+  módulo que voltar a ter página segue o contrato do guia abaixo (só em `127.0.0.1`, só com o token do app).
+- **Nenhum segredo sai.** O teste diz se a máquina tem a conta padrão (`~/.local/share/meu-bot/claude-global.json`)
+  só pela presença do arquivo: nunca lê a chave nem o endereço.
+- **Desligar não apaga nada de quem usa**: o Claude Code, as contas e os dados da máquina ficam como estavam.
+- **O instalador roda quantas vezes for preciso**: versão nova e opção salva chamam de novo. Vindo da 0.1.0, ele para
+  a página antiga e apaga o que ela deixou na pasta do módulo.
 
 O contrato completo do `modulos.json` (credenciais, opções, passos, ações da página) está em
 [docs/guia/meu-bot-diego.md](https://github.com/diegofornalha/meu-bot/blob/main/docs/guia/meu-bot-diego.md) do meu-bot.
@@ -73,9 +74,8 @@ Como no meu-bot, nenhuma pessoa é gargalo: PR de quem é do repositório entra 
 ## Testar à mão, sem o app
 
 ```sh
-D=$(mktemp -d); echo tokenDeTeste > "$D/pagina.token"
-MODULO_DIR="$D" MODULO_PAGINA_TOKEN="$D/pagina.token" MODULO_DADOS="$D/dados" sh claude-code/instalar.sh
-open "http://127.0.0.1:8845/?token=tokenDeTeste"
+D=$(mktemp -d)
+MODULO_DIR="$D" sh claude-code/instalar.sh
 MODULO_DIR="$D" sh claude-code/testar.sh
 MODULO_DIR="$D" sh claude-code/desinstalar.sh
 ```

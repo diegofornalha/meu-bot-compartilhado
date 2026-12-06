@@ -1,9 +1,10 @@
 #!/bin/sh
-# Desliga o módulo: para a página. Nunca apaga os dados (~/.local/share/<produto>).
+# Desliga o módulo. Não há serviço para parar: só limpa o que a versão com página (0.1.0) deixou. Não mexe no Claude
+# Code da máquina nem em conta nenhuma.
 set -eu
 AQUI=$(cd "$(dirname "$0")" && pwd)
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 . "$AQUI/config.sh"
 : "${MODULO_DIR:?rode pelo meu-bot (página Módulos): falta MODULO_DIR}"
-parar
-echo "$ID=parado (os dados ficaram em ${MODULO_DADOS:-$HOME/.local/share/${MODULO_PRODUTO:-meu-bot-compartilhado}})"
+limpar_restos
+echo "$ID=desligado (o Claude Code e as contas desta máquina continuam como estavam)"
