@@ -3,6 +3,13 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.3.1
+
+- Dá para pedir o acesso completo pelo chat: quando o pedido precisa sair da pasta (abrir um aplicativo, mexer em
+  outro lugar), ou quando você pede "muda para acesso completo", o agente responde com um link. Clicando nele, o app
+  pede a sua confirmação e liga. Para voltar, peça "volta para só a pasta" e clique no link da resposta. Precisa do
+  app com essa novidade; num app mais antigo o link só abre o site.
+
 ## 0.3.0
 
 - O Claude Code da máquina compartilhada passa a trabalhar **no seu computador**: com "Este computador" ligado na
