@@ -232,3 +232,13 @@ test('instalar → testar → desinstalar numa pasta com espaço; os restos da 0
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test('fim de linha: o .gitattributes força LF, porque no Windows o git do app trocaria para CRLF e o sh do Linux sai com código 2', () => {
+  const ga = fs.readFileSync(path.join(RAIZ, '.gitattributes'), 'utf8');
+  assert.match(ga, /^\* text=auto eol=lf$/m);
+  for (const m of manifesto.modulos) {
+    for (const f of fs.readdirSync(path.join(RAIZ, m.pasta))) {
+      assert.ok(!fs.readFileSync(path.join(RAIZ, m.pasta, f), 'utf8').includes('\r'), `${m.pasta}/${f} sem CR`);
+    }
+  }
+});

@@ -1,0 +1,4 @@
+# Os scripts rodam no Linux da máquina compartilhada: o fim de linha é sempre o do Linux (LF), mesmo quando o app
+# baixa este repositório num Windows (o Git for Windows troca para CRLF por padrão, e aí o `set -eu` vira `set -eu\r`
+# e o shell sai com código 2).
+* text=auto eol=lf
