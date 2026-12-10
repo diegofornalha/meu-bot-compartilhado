@@ -10,6 +10,7 @@
       "instalar": "instalar.sh",
       "desinstalar": "desinstalar.sh",
       "testar": "testar.sh",
+      "precisaPonte": true,
       "categoria": "Claude Code",
       "exemplos": [
         "Crie uma pasta chamada teste e, dentro dela, um arquivo ola.txt com um bom-dia.",
