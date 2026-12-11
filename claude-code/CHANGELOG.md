@@ -3,6 +3,13 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.5.0
+
+- Dá para chamar o suporte pelo chat: escreva "permitir suporte" e o agente responde com um link. Clicando nele, o
+  app pede a sua confirmação e deixa quem dá suporte entrar no app por até 2 horas (ver a tela, ler o registro, mexer
+  no app com você). Uma faixa no alto mostra até quando, com o botão Desligar. Precisa do app com essa novidade; num
+  app mais antigo o link só abre o site.
+
 ## 0.4.0
 
 - Também no Windows: com "Este computador" ligado no app do Windows, o agente trabalha na pasta que você escolheu
