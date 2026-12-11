@@ -3,6 +3,12 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.4.0
+
+- Também no Windows: com "Este computador" ligado no app do Windows, o agente trabalha na pasta que você escolheu
+  (os comandos rodam num Linux só dele, preparado pelo app, e os arquivos aparecem na sua pasta). No acesso completo,
+  ele alcança os seus discos e abre programas do Windows. Precisa do app com a ponte do Windows.
+
 ## 0.3.1
 
 - Dá para pedir o acesso completo pelo chat: quando o pedido precisa sair da pasta (abrir um aplicativo, mexer em
