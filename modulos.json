@@ -5,7 +5,7 @@
       "id": "claude-code",
       "rotulo": "Claude Code",
       "descricao": "Faz o Claude Code desta máquina compartilhada trabalhar no seu computador, na pasta que você escolher em Este computador, sem gravar nada na máquina compartilhada. As contas ficam na lateral, em Tutoriais › Mais contas do Claude.",
-      "versao": "0.3.1",
+      "versao": "0.4.0",
       "pasta": "claude-code",
       "instalar": "instalar.sh",
       "desinstalar": "desinstalar.sh",
