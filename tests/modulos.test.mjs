@@ -86,6 +86,8 @@ test('regras.md: cabe no corte do backend e diz o essencial ao Claude Code', () 
   assert.match(r, /Não leia nem mostre senhas, chaves e tokens sem ela pedir/);
   // "permitir suporte" no chat: o agente oferece o link que o app intercepta (src/shared/suporte-remoto.ts no app).
   assert.ok(r.includes('[Permitir suporte](https://agentesgrok.com/app/suporte?permitir=1)'));
+  // Sem prazo e sem faixa: desliga em Configurações › Suporte.
+  assert.ok(r.includes('Configurações › Suporte') && !/2 horas|faixa do alto/.test(r));
   assert.match(r, /"permitir suporte"/);
   // O comando `abrir` (desenho abandonado) não existe: a regra não pode mandar usá-lo.
   assert.ok(!/abrir app|abrir mostrar|`abrir`/.test(r), 'sem o comando abrir');
