@@ -3,6 +3,18 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.6.0
+
+- O Claude Code Compartilhado passa a ser de fato compartilhado: cada participante entra com uma conta do Claude
+  dele (Pro, Max ou Team) e ela passa a atender todos, em rodízio, junto com as do administrador. Responde sempre a
+  conta com mais folga de limite.
+- Para participar são dois pré-requisitos: o módulo pago e pelo menos uma conta do Claude sua no rodízio. Quem está
+  em cortesia usa sem os dois até o fim do prazo dela.
+- Depois de entrar, só o administrador tira a conta do rodízio. O administrador vê o e-mail da conta; os outros
+  participantes veem só o número dela ("Conta 3").
+- Para entrar com a conta: Tutoriais › Mais contas do Claude › Adicionar a minha conta ao rodízio. Precisa do app
+  com essa novidade.
+
 ## 0.5.0
 
 - Dá para chamar o suporte pelo chat: escreva "permitir suporte" e o agente responde com um link. Clicando nele, o

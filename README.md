@@ -11,8 +11,11 @@ compartilhada e mostra a página Módulos dela.
 |---|---|---|
 | `claude-code` | Faz o Claude Code da máquina compartilhada trabalhar no computador da pessoa (MCP de SSH `computador`, pela ponte "Este computador" do app) e tira do agente as ferramentas que gravariam na máquina. Não deixa nada rodando; nenhuma chave é lida | não tem |
 
-As contas do Claude (a padrão do administrador e as próprias de quem usa) aparecem no próprio meu-bot, na lateral
-**Tutoriais**: "Entrar no Claude" e "Mais contas do Claude". Por isso o módulo não tem página desde a 0.2.0.
+As contas do Claude são de todos os participantes: as do administrador e a que cada um entra, todas num rodízio só
+que atende todos (0.6.0). Elas aparecem no próprio meu-bot, na lateral **Tutoriais**: "Entrar no Claude" e "Mais
+contas do Claude", onde fica o botão "Adicionar a minha conta ao rodízio". Por isso o módulo não tem página desde a
+0.2.0. Para participar: o módulo pago e pelo menos uma conta do Claude própria (Pro, Max ou Team) no rodízio; a
+cortesia do módulo dispensa os dois até o prazo dela.
 
 ### Como o agente chega ao computador da pessoa (0.3.0)
 

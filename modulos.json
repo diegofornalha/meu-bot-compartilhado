@@ -4,8 +4,8 @@
     {
       "id": "claude-code",
       "rotulo": "Claude Code",
-      "descricao": "Faz o Claude Code desta máquina compartilhada trabalhar no seu computador, na pasta que você escolher em Este computador, sem gravar nada na máquina compartilhada. As contas ficam na lateral, em Tutoriais › Mais contas do Claude.",
-      "versao": "0.5.0",
+      "descricao": "Faz o Claude Code desta máquina compartilhada trabalhar no seu computador, na pasta que você escolher em Este computador, sem gravar nada na máquina compartilhada. As contas do Claude são de todos os participantes: cada um entra com a dele em Tutoriais › Mais contas do Claude.",
+      "versao": "0.6.0",
       "pasta": "claude-code",
       "instalar": "instalar.sh",
       "desinstalar": "desinstalar.sh",
@@ -15,20 +15,22 @@
         "Crie uma pasta chamada teste e, dentro dela, um arquivo ola.txt com um bom-dia.",
         "O que tem na pasta que eu escolhi? Liste os arquivos.",
         "Qual versão do Claude Code está instalada nesta máquina?",
-        "Quero incluir a minha conta do Claude nesta máquina: me diga o passo a passo."
+        "Como eu entro com a minha conta do Claude no rodízio?"
       ],
       "guia": {
-        "paraQue": "Pedir ao Claude Code, pelo chat, que crie e altere arquivos no seu computador, dentro da pasta que você escolher. As contas do Claude você vê e inclui na lateral, em Tutoriais › Mais contas do Claude.",
+        "paraQue": "Pedir ao Claude Code, pelo chat, que crie e altere arquivos no seu computador, dentro da pasta que você escolher. As contas do Claude são de todos os participantes: cada um entra com a dele, na lateral, em Tutoriais › Mais contas do Claude, e todas atendem todos, em rodízio.",
         "cuidados": [
           "O Claude só alcança a pasta que você escolher em Este computador. Quem administra a máquina compartilhada alcança o que estiver nessa pasta enquanto ela estiver ligada.",
           "Com o módulo ligado, o agente não roda comandos nem grava arquivos na máquina compartilhada: o trabalho fica todo no seu computador.",
           "Ele não tem as suas senhas nem as suas contas, não abre aplicativos e não alcança endereços localhost do seu computador.",
+          "A conta do Claude em que você entrar passa a atender você e os outros participantes. O uso de todos conta no limite dela, e só o administrador a tira do rodízio. O administrador vê o e-mail da conta; os outros participantes veem só o número dela.",
           "O módulo não deixa nada rodando: não entra em conta, não sai de conta e não lê nenhuma chave."
         ],
         "texto": [
           "Ligue o módulo e teste a conexão: o teste diz a versão do Claude Code, se a máquina tem a conta padrão do administrador, se a trava da máquina compartilhada está valendo e se Este computador está ligado.",
           "Na lateral do app, abra Este computador, escolha a pasta e ligue. Depois peça no chat o que quer que seja feito nela.",
-          "Para ver as contas ou incluir a sua, abra na lateral Tutoriais › Mais contas do Claude. Se ainda não entrou em nenhuma, comece por Tutoriais › Entrar no Claude."
+          "Para participar são dois pré-requisitos: o módulo pago e pelo menos uma conta do Claude sua, com plano pago (Pro, Max ou Team), no rodízio. Quem está em cortesia usa sem os dois até o fim do prazo dela.",
+          "Para entrar com a sua conta, abra na lateral Tutoriais › Mais contas do Claude e clique em Adicionar a minha conta ao rodízio. Responde sempre a conta com mais folga de limite; quando uma chega ao limite, a próxima assume."
         ]
       },
       "passos": [
@@ -52,8 +54,8 @@
         },
         {
           "id": "contas",
-          "titulo": "Veja as contas do Claude",
-          "texto": "Na lateral, abra Tutoriais › Mais contas do Claude: lá aparecem a conta em uso e como incluir a sua.",
+          "titulo": "Entre com a sua conta do Claude",
+          "texto": "Na lateral, abra Tutoriais › Mais contas do Claude e clique em Adicionar a minha conta ao rodízio. A conta passa a atender você e os outros participantes, e só o administrador a tira de lá. Em cortesia, este passo pode esperar o fim do prazo.",
           "conclui": "manual"
         }
       ],
@@ -62,7 +64,8 @@
         "Claude Code instalado na máquina (comando claude)",
         "MCP de SSH instalado na máquina (comando ssh-mcp-stdio)",
         "Backend do meu-bot 1.18.13 ou mais novo na máquina (antes dele o agente ainda consegue gravar nela)",
-        "Este computador ligado no app, com uma pasta escolhida"
+        "Este computador ligado no app, com uma pasta escolhida",
+        "Uma conta do Claude sua, com plano pago (Pro, Max ou Team), no rodízio; ou a cortesia do módulo dentro do prazo"
       ]
     }
   ]
