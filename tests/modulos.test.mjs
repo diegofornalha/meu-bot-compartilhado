@@ -247,3 +247,8 @@ test('fim de linha: o .gitattributes força LF, porque no Windows o git do app t
     }
   }
 });
+
+test('claude-code: as regras não mandam mais ignorar o navegador (o módulo Navegador mora no repositório meu-bot-navegador)', () => {
+  assert.equal(manifesto.modulos.find((x) => x.id === 'navegador'), undefined, 'o id navegador é do repositório próprio');
+  assert.ok(!/link público, navegador/.test(fs.readFileSync(path.join(RAIZ, 'claude-code', 'regras.md'), 'utf8')));
+});
