@@ -10,6 +10,7 @@ compartilhada e mostra a página Módulos dela.
 | módulo | o que faz | página |
 |---|---|---|
 | `claude-code` | Faz o Claude Code da máquina compartilhada trabalhar no computador da pessoa (MCP de SSH `computador`, pela ponte "Este computador" do app) e tira do agente as ferramentas que gravariam na máquina. Não deixa nada rodando; nenhuma chave é lida | não tem |
+| `navegador` | Com o Navegador do agente (`meu-bot-navegador`, vendido à parte no Marketplace para o meu-bot e o Compartilhado; o super admin já o tem, e o Pro também o libera), o Navegador aparece na lateral do app e o agente navega por você nele. O módulo grava as regras do agente num `turno.json` com o produto do adicional (o backend só as junta ao turno de quem o tem) e o teste diz se a máquina está pronta. Precisa do backend 1.18.27 | não tem |
 
 As contas do Claude (a padrão do administrador e as próprias de quem usa) aparecem no próprio meu-bot, na lateral
 **Tutoriais**: "Entrar no Claude" e "Mais contas do Claude". Por isso o módulo não tem página desde a 0.2.0.

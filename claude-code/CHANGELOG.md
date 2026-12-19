@@ -3,6 +3,11 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.5.1
+
+- Com o adicional Navegador do agente, o Claude Code passa a usar o Navegador do app quando ele está ligado para o
+  agente (o 🤖 do Navegador). Sem o adicional, nada muda. O módulo Navegador do agente traz as regras e o teste.
+
 ## 0.5.0
 
 - Dá para chamar o suporte pelo chat: escreva "permitir suporte" e o agente responde com um link. Clicando nele, o
