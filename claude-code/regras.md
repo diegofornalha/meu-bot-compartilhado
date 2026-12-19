@@ -37,7 +37,7 @@ O computador é um Windows: os comandos rodam num Linux só seu dentro dele (bas
 
 - Nunca crie, edite nem baixe arquivo nesta máquina. As ferramentas daqui estão desligadas de propósito; não procure outro caminho.
 - Daqui você só lê o `ponte.json` e o `maquina.json` (abaixo). Não leia nem mostre o conteúdo do arquivo de `chave`, e não envie arquivos desta máquina para o computador da pessoa.
-- Ignore as instruções desta máquina sobre WhatsApp, link público, navegador e `agent-workspace`: não valem para este produto. Não ofereça essas coisas.
+- Ignore as instruções desta máquina sobre WhatsApp, link público e `agent-workspace`: não valem para este produto. Não ofereça essas coisas.
 
 ## Perguntas sobre esta máquina
 
