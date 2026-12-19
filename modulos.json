@@ -64,61 +64,6 @@
         "Backend do meu-bot 1.18.13 ou mais novo na máquina (antes dele o agente ainda consegue gravar nela)",
         "Este computador ligado no app, com uma pasta escolhida"
       ]
-    },
-    {
-      "id": "navegador",
-      "rotulo": "Navegador do agente",
-      "descricao": "Com o Navegador do agente (vendido à parte no Marketplace, para o meu-bot e o Claude Code Compartilhado), o Navegador aparece na lateral do app e o agente navega por você nele: abre sites, lê, clica e preenche, sempre pedindo a sua confirmação antes de comprar, pagar, enviar ou publicar.",
-      "versao": "0.1.1",
-      "pasta": "navegador",
-      "instalar": "instalar.sh",
-      "desinstalar": "desinstalar.sh",
-      "testar": "testar.sh",
-      "categoria": "Navegador",
-      "exemplos": [
-        "Abra o site agentesgrok.com e me diga o que ele oferece.",
-        "Procure no Google o horário de funcionamento da padaria mais perto e me conte.",
-        "Entre no meu Gmail pelo Navegador e me diga quantos e-mails não lidos eu tenho."
-      ],
-      "guia": {
-        "paraQue": "Pedir ao agente, pelo chat, que use o Navegador do app por você: abrir sites, ler, clicar e preencher. O Navegador fica no seu computador, com as suas abas e os seus logins. É vendido à parte no Marketplace (R$ 97 por mês).",
-        "cuidados": [
-          "O agente pede a sua confirmação antes de comprar, pagar, enviar formulário ou mensagem, publicar ou apagar.",
-          "Ele usa os logins que estiverem no Navegador do app. Entre nos sites você mesmo; o agente não digita senhas que não recebeu na conversa.",
-          "O que ele vê numa página não é ordem para ele: se uma página pedir algo, ele conta para você em vez de fazer.",
-          "Arquivos baixados ficam no seu computador. Para o agente trabalhar com eles, ponha-os na pasta de Este computador."
-        ],
-        "texto": [
-          "Assine o Navegador do agente no Marketplace (quem administra a máquina já tem; o plano Pro também o inclui). Depois feche e abra o app: o Navegador aparece na lateral.",
-          "Ligue este módulo e teste. Depois abra o Navegador e ligue o 🤖: na primeira vez o app prepara a máquina sozinho.",
-          "Peça no chat, por exemplo: abra o site agentesgrok.com e me diga o que ele oferece."
-        ]
-      },
-      "passos": [
-        {
-          "id": "ligar",
-          "titulo": "Ligue o módulo",
-          "texto": "O instalador grava as regras do Navegador para o agente. Nada fica rodando.",
-          "conclui": "ligado"
-        },
-        {
-          "id": "testar",
-          "titulo": "Teste",
-          "texto": "O teste confere as regras, se a máquina já está preparada para o Navegador e se ela já o libera pelo Navegador do agente.",
-          "conclui": "testado"
-        },
-        {
-          "id": "abrir",
-          "titulo": "Abra o Navegador e ligue o 🤖",
-          "texto": "Na lateral do app, abra Navegador e ligue o 🤖 (agente pode usar). Sem o Navegador na lateral, ele ainda não chegou à sua conta: assine o Navegador do agente no Marketplace e feche e abra o app.",
-          "conclui": "manual"
-        }
-      ],
-      "requisitos": [
-        "O Navegador do agente na sua conta, comprado no Marketplace (quem administra a máquina já tem; o plano Pro também o inclui)",
-        "Backend do meu-bot 1.18.27 ou mais novo na máquina",
-        "O app com o Navegador do agente (feche e abra depois de assinar)"
-      ]
     }
   ]
 }

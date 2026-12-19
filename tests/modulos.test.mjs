@@ -248,49 +248,7 @@ test('fim de linha: o .gitattributes força LF, porque no Windows o git do app t
   }
 });
 
-test('navegador: regras só para quem tem o adicional; instalar → testar → desinstalar numa pasta com espaço', () => {
-  const m = manifesto.modulos.find((x) => x.id === 'navegador');
-  assert.equal(m.pagina, undefined, 'sem página: o Navegador é o do app');
-  const pasta = path.join(RAIZ, m.pasta || m.id);
-  const r = fs.readFileSync(path.join(pasta, 'regras.md'), 'utf8');
-  assert.ok(r.trim().length <= 6000, `navegador/regras.md tem ${r.trim().length} caracteres`);
-  for (const trecho of ['mcp__navegador__*', 'NUNCA', 'Este computador', 'ligar o 🤖']) assert.ok(r.includes(trecho), `navegador/regras.md sem "${trecho}"`);
-  // O Claude Code não manda mais ignorar o navegador: quem tem o adicional recebe as regras deste módulo.
+test('claude-code: as regras não mandam mais ignorar o navegador (o módulo Navegador mora no repositório meu-bot-navegador)', () => {
+  assert.equal(manifesto.modulos.find((x) => x.id === 'navegador'), undefined, 'o id navegador é do repositório próprio');
   assert.ok(!/link público, navegador/.test(fs.readFileSync(path.join(RAIZ, 'claude-code', 'regras.md'), 'utf8')));
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'modulo com espaco '));
-  const dir = path.join(tmp, 'modulos', m.id);
-  const env = { ...process.env, HOME: tmp, MODULO_ID: m.id, MODULO_PRODUTO: manifesto.produto, MODULO_VERSAO: m.versao, MODULO_DIR: dir };
-  const meuBot = path.join(tmp, '.local', 'share', 'meu-bot');
-  fs.mkdirSync(path.join(meuBot, 'backend'), { recursive: true });
-  fs.writeFileSync(path.join(meuBot, 'backend', 'VERSION'), '1.18.26\n');
-  const sh = (script, e = env) => spawnSync('sh', [path.join(pasta, script)], { cwd: pasta, env: e, encoding: 'utf8', timeout: 60_000 });
-  const fim = (x) => x.stdout.trim().split('\n').at(-1);
-  try {
-    assert.notEqual(sh(m.instalar, { ...env, MODULO_DIR: '' }).status, 0, 'sem MODULO_DIR o instalador recusa');
-    const i = sh(m.instalar);
-    assert.equal(i.status, 0, i.stdout + i.stderr);
-    assert.match(i.stdout, /^navegador=ligado/m);
-    assert.match(i.stdout, /chega no 1\.18\.27/, 'avisa do backend antigo');
-    assert.match(i.stdout, /ligue o 🤖/, 'avisa que o Navegador ainda não foi preparado');
-    // O turno.json: o produto é o do adicional (o backend só junta as regras de quem o tem), sem MCP e sem bloqueio.
-    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, 'turno.json'), 'utf8')), { produto: 'meu-bot-navegador', perfis: ['agente'], regras: 'regras.md' });
-    assert.equal(fs.readFileSync(path.join(dir, 'regras.md'), 'utf8'), r);
-    assert.equal(fs.statSync(path.join(dir, 'regras.md')).mode & 0o777, 0o600);
-    // Backend antigo: o teste diz o que falta. Atualizado e sem o Navegador preparado: ok, com o aviso. Preparado: ok.
-    assert.match(fim(sh(m.testar)), /^teste=erro o backend desta máquina é o 1\.18\.26/);
-    fs.writeFileSync(path.join(meuBot, 'backend', 'VERSION'), '1.18.27\n');
-    let t = sh(m.testar);
-    assert.equal(fim(t), 'teste=ok', t.stdout);
-    assert.match(t.stdout, /ainda não foi preparado/);
-    fs.writeFileSync(path.join(meuBot, 'navegador-mcp.mjs'), '');
-    t = sh(m.testar);
-    assert.equal(fim(t), 'teste=ok', t.stdout);
-    assert.match(t.stdout, /está preparado/);
-    fs.writeFileSync(path.join(dir, 'turno.json'), '{"produto":"meu-bot-compartilhado","perfis":["agente"],"regras":"regras.md"}');
-    assert.match(fim(sh(m.testar)), /^teste=erro o turno\.json não é do adicional/);
-    const d = sh(m.desinstalar);
-    assert.equal(d.status, 0, d.stdout + d.stderr);
-    for (const f of ['turno.json', 'regras.md']) assert.ok(!fs.existsSync(path.join(dir, f)), `sobrou ${f}`);
-    assert.ok(fs.existsSync(path.join(meuBot, 'navegador-mcp.mjs')), 'desligar não mexe no Navegador do app');
-  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });

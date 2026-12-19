@@ -6,7 +6,8 @@ Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versã
 ## 0.5.1
 
 - Com o adicional Navegador do agente, o Claude Code passa a usar o Navegador do app quando ele está ligado para o
-  agente (o 🤖 do Navegador). Sem o adicional, nada muda. O módulo Navegador do agente traz as regras e o teste.
+  agente (o 🤖 do Navegador). Sem o adicional, nada muda. As regras e o teste do Navegador vêm do módulo dele, no
+  repositório próprio (diegofornalha/meu-bot-navegador), incluído pelo link em Meus módulos.
 
 ## 0.5.0
 
