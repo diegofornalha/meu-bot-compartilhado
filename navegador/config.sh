@@ -1,7 +1,8 @@
 # O que os três scripts dividem. O ID é o do modulos.json (o tests/modulos.test.mjs confere que bate).
 ID=navegador
 # O adicional que libera o Navegador do agente na licença da máquina (ADDON_NAVEGADOR do meu-bot). O turno.json leva
-# este produto: o backend só junta as regras ao turno de quem tem o adicional.
+# este produto: o backend só junta as regras ao turno de quem tem o Navegador do agente na licença (quem tem só o Pro
+# usa o Navegador com a regra geral do backend, sem as deste módulo).
 ADDON=meu-bot-navegador
 # O lado da máquina do Navegador: o MCP que o app instala (instalar-navegador do meu-bot, ao ligar o 🤖 no Navegador)
 # e a primeira versão do backend que libera o Navegador pelo adicional (licenca.navegadorOk).

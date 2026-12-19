@@ -71,8 +71,8 @@
     {
       "id": "navegador",
       "rotulo": "Navegador do agente",
-      "descricao": "Com o adicional Navegador do agente, o Navegador volta à lateral do app e o agente navega por você nele: abre sites, lê, clica e preenche, sempre pedindo a sua confirmação antes de comprar, pagar, enviar ou publicar.",
-      "versao": "0.1.0",
+      "descricao": "Com o Navegador do agente (vendido à parte no Marketplace, para o meu-bot e o Claude Code Compartilhado), o Navegador aparece na lateral do app e o agente navega por você nele: abre sites, lê, clica e preenche, sempre pedindo a sua confirmação antes de comprar, pagar, enviar ou publicar.",
+      "versao": "0.1.1",
       "pasta": "navegador",
       "instalar": "instalar.sh",
       "desinstalar": "desinstalar.sh",
@@ -92,7 +92,7 @@
           "Arquivos baixados ficam no seu computador. Para o agente trabalhar com eles, ponha-os na pasta de Este computador."
         ],
         "texto": [
-          "Assine o adicional Navegador do agente no Marketplace (quem administra a máquina já tem). Depois feche e abra o app: o Navegador aparece na lateral.",
+          "Assine o Navegador do agente no Marketplace (quem administra a máquina já tem; o plano Pro também o inclui). Depois feche e abra o app: o Navegador aparece na lateral.",
           "Ligue este módulo e teste. Depois abra o Navegador e ligue o 🤖: na primeira vez o app prepara a máquina sozinho.",
           "Peça no chat, por exemplo: abra o site agentesgrok.com e me diga o que ele oferece."
         ]
@@ -107,18 +107,18 @@
         {
           "id": "testar",
           "titulo": "Teste",
-          "texto": "O teste confere as regras, se a máquina já está preparada para o Navegador e se ela já o libera pelo adicional.",
+          "texto": "O teste confere as regras, se a máquina já está preparada para o Navegador e se ela já o libera pelo Navegador do agente.",
           "conclui": "testado"
         },
         {
           "id": "abrir",
           "titulo": "Abra o Navegador e ligue o 🤖",
-          "texto": "Na lateral do app, abra Navegador e ligue o 🤖 (agente pode usar). Sem o Navegador na lateral, o adicional ainda não chegou: assine no Marketplace e feche e abra o app.",
+          "texto": "Na lateral do app, abra Navegador e ligue o 🤖 (agente pode usar). Sem o Navegador na lateral, ele ainda não chegou à sua conta: assine o Navegador do agente no Marketplace e feche e abra o app.",
           "conclui": "manual"
         }
       ],
       "requisitos": [
-        "O adicional Navegador do agente na sua conta (quem administra a máquina já tem)",
+        "O Navegador do agente na sua conta, comprado no Marketplace (quem administra a máquina já tem; o plano Pro também o inclui)",
         "Backend do meu-bot 1.18.26 ou mais novo na máquina",
         "O app com o Navegador do agente (feche e abra depois de assinar)"
       ]
