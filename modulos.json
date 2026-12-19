@@ -84,7 +84,7 @@
         "Entre no meu Gmail pelo Navegador e me diga quantos e-mails não lidos eu tenho."
       ],
       "guia": {
-        "paraQue": "Pedir ao agente, pelo chat, que use o Navegador do app por você: abrir sites, ler, clicar e preencher. O Navegador fica no seu computador, com as suas abas e os seus logins. É um adicional pago do Claude Code Compartilhado, no Marketplace.",
+        "paraQue": "Pedir ao agente, pelo chat, que use o Navegador do app por você: abrir sites, ler, clicar e preencher. O Navegador fica no seu computador, com as suas abas e os seus logins. É vendido à parte no Marketplace (R$ 97 por mês).",
         "cuidados": [
           "O agente pede a sua confirmação antes de comprar, pagar, enviar formulário ou mensagem, publicar ou apagar.",
           "Ele usa os logins que estiverem no Navegador do app. Entre nos sites você mesmo; o agente não digita senhas que não recebeu na conversa.",
