@@ -3,6 +3,13 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.6.0
+
+- Habilidades que trabalham com ajudantes separados (um monta, outro confere) passam a funcionar no chat: o agente já
+  pode abrir ajudantes. Eles seguem a mesma regra do agente: não rodam comandos nem gravam arquivos na máquina
+  compartilhada e trabalham no seu computador, na pasta de Este computador. Cada ajudante usa o Claude que todos
+  dividem, então uma tarefa com ajudantes gasta mais.
+
 ## 0.5.1
 
 - Com o adicional Navegador do agente, o Claude Code passa a usar o Navegador do app quando ele está ligado para o
