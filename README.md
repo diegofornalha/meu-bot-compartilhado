@@ -20,12 +20,12 @@ O `instalar.sh` grava na pasta do módulo na máquina (`~/.local/share/meu-bot/m
 que o backend do meu-bot lê a cada turno do perfil `agente` (`backend-colima/modulos.js`) e um que o agente lê:
 
 - `turno.json`: o MCP `computador` (`ssh-mcp-stdio`, com `SSH_MCP_KNOWN_HOSTS` apontando, em caminho absoluto da home
-  de quem instala, para `~/.local/share/meu-bot/ponte-local/known_hosts`), a lista `bloqueadas` (comando, escrita e
-  subagente do Claude Code; do MCP, o que levaria arquivo de uma máquina para a outra ou abriria porta ou dispositivo dela) e
+  de quem instala, para `~/.local/share/meu-bot/ponte-local/known_hosts`), a lista `bloqueadas` (comando, escrita,
+  worktree e workflow do Claude Code; subagente fica liberado desde a 0.6.0 e herda a lista; do MCP, o que levaria arquivo de uma máquina para a outra ou abriria porta ou dispositivo dela) e
   `regras: "regras.md"`. A lista está no `config.sh` (`BLOQUEADAS`).
 - `regras.md`: o que o Claude Code segue (ler o `ponte.json` que o app grava, conectar com `ssh_connect`, trabalhar só
   na pasta escolhida, nunca gravar na máquina, e o que dizer quando "Este computador" está desligado). O backend corta
-  em 8000 caracteres; o teste do repositório segura em 6000.
+  em 8000 caracteres; o teste do repositório segura em 7000.
 
 - `maquina.json`: `{ claudeCode, backend, lidaEm }`. Com o Bash da máquina bloqueado, é daqui que o agente responde
   "qual versão do Claude Code está instalada?", dizendo a data da leitura. O instalador grava e o "Testar conexão"

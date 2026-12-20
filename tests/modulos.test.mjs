@@ -67,7 +67,7 @@ test('claude-code: sem página e sem serviço (as contas ficam nos tutoriais do 
 
 test('regras.md: cabe no corte do backend e diz o essencial ao Claude Code', () => {
   const r = fs.readFileSync(path.join(RAIZ, 'claude-code', 'regras.md'), 'utf8');
-  assert.ok(r.trim().length <= 6000, `regras.md tem ${r.trim().length} caracteres (o backend corta em 8000)`);
+  assert.ok(r.trim().length <= 7000, `regras.md tem ${r.trim().length} caracteres (o backend corta em 8000)`);
   for (const trecho of ['~/.local/share/meu-bot/ponte-local/ponte.json', 'mcp__computador__ssh_connect', '`address` = `endereco`', '`username` = `usuario`', '`key_path` = `chave`', '`ligada`', '`pasta`', 'Este computador', 'WhatsApp', 'localhost', '~/.local/share/meu-bot/modulos/claude-code/maquina.json', '`lidaEm`', 'Testar conexão', '`acesso`', '`open -a "<Nome>"`', 'acesso completo']) assert.ok(r.includes(trecho), `regras.md sem "${trecho}"`);
   // Dois níveis, lidos do ponte.json. "pasta" (ou ausente): só a pasta, e o agente explica onde ligar o acesso completo.
   assert.match(r, /\*\*`acesso` é `"pasta"`, ou não existe:\*\* você só alcança `pasta`/);
@@ -142,7 +142,9 @@ test('instalar → testar → desinstalar numa pasta com espaço; os restos da 0
     assert.deepEqual(turno.perfis, ['agente'], 'só o agente: o modo Conversa não usa ferramentas');
     assert.deepEqual(turno.mcp, { computador: { command: 'ssh-mcp-stdio', env: { SSH_MCP_KNOWN_HOSTS: path.join(tmp, '.local', 'share', 'meu-bot', 'ponte-local', 'known_hosts') } } });
     assert.ok(!JSON.stringify(turno).includes('${'), 'nada de ${VAR}: o backend trocaria por vazio');
-    assert.deepEqual(turno.bloqueadas.slice(0, 8), ['Bash', 'BashOutput', 'KillShell', 'Write', 'Edit', 'MultiEdit', 'NotebookEdit', 'Task']);
+    assert.deepEqual(turno.bloqueadas.slice(0, 8), ['Bash', 'BashOutput', 'KillShell', 'Write', 'Edit', 'MultiEdit', 'NotebookEdit', 'Workflow']);
+    // Subagente liberado (0.6.0): ele herda a lista acima do Claude Code, então não roda comando nem grava na máquina.
+    for (const f of ['Task', 'Agent']) assert.ok(!turno.bloqueadas.includes(f), `${f} tem de continuar liberada: é o ajudante das skills`);
     for (const f of ['mcp__computador__ssh_download', 'mcp__computador__ssh_rsync', 'mcp__computador__ssh_upload']) assert.ok(turno.bloqueadas.includes(f), `${f} levaria arquivo de uma máquina para a outra`);
     assert.ok(turno.bloqueadas.length <= 40 && turno.bloqueadas.every((f) => /^[A-Za-z][A-Za-z0-9_-]{0,99}$/.test(f)), 'o formato e o teto que o backend aceita');
     for (const f of ['Read', 'mcp__computador__ssh_connect', 'mcp__computador__ssh_exec']) assert.ok(!turno.bloqueadas.includes(f), `${f} tem de continuar liberada`);

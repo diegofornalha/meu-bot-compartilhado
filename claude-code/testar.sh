@@ -31,7 +31,7 @@ FALTA=$(DIR="$DIR" MCP_SSH="$MCP_SSH" KH="$PONTE/known_hosts" node -e '
   if (!c.env || c.env.SSH_MCP_KNOWN_HOSTS !== process.env.KH || !path.isAbsolute(process.env.KH)) { console.log("o turno.json aponta a chave conhecida do computador para outro lugar"); process.exit(0); }
   if (!Array.isArray(t.perfis) || !t.perfis.includes("agente")) { console.log("o turno.json não vale para o agente"); process.exit(0); }
   const b = Array.isArray(t.bloqueadas) ? t.bloqueadas : [];
-  for (const f of ["Bash", "Write", "Edit", "NotebookEdit", "Task"]) if (!b.includes(f)) { console.log("o turno.json não bloqueia " + f); process.exit(0); }
+  for (const f of ["Bash", "Write", "Edit", "NotebookEdit", "Workflow"]) if (!b.includes(f)) { console.log("o turno.json não bloqueia " + f); process.exit(0); }
   let r = ""; try { r = fs.readFileSync(path.join(process.env.DIR, String(t.regras)), "utf8"); } catch { /* sem regras */ }
   if (t.regras !== "regras.md" || r.trim() === "") { console.log("as regras do agente (regras.md) não foram gravadas"); process.exit(0); }
   if (r.trim().length > 8000) { console.log("as regras do agente passam de 8000 caracteres e seriam cortadas"); process.exit(0); }
