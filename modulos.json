@@ -5,7 +5,7 @@
       "id": "claude-code",
       "rotulo": "Claude Code",
       "descricao": "Faz o Claude Code desta máquina compartilhada trabalhar no seu computador, na pasta que você escolher em Este computador, sem gravar nada na máquina compartilhada. As contas ficam na lateral, em Tutoriais › Mais contas do Claude.",
-      "versao": "0.6.0",
+      "versao": "0.7.0",
       "pasta": "claude-code",
       "instalar": "instalar.sh",
       "desinstalar": "desinstalar.sh",
@@ -14,6 +14,7 @@
       "exemplos": [
         "Crie uma pasta chamada teste e, dentro dela, um arquivo ola.txt com um bom-dia.",
         "O que tem na pasta que eu escolhi? Liste os arquivos.",
+        "Olhe a imagem foto.png da pasta e me diga o que aparece nela.",
         "Qual versão do Claude Code está instalada nesta máquina?",
         "Quero incluir a minha conta do Claude nesta máquina: me diga o passo a passo."
       ],
@@ -61,6 +62,7 @@
         "Node 20 ou mais novo na máquina (comando node)",
         "Claude Code instalado na máquina (comando claude)",
         "MCP de SSH instalado na máquina (comando ssh-mcp-stdio)",
+        "Comando ssh na máquina (openssh-client), para o agente ver as imagens do seu computador; sem ele o resto funciona",
         "Backend do meu-bot 1.18.13 ou mais novo na máquina (antes dele o agente ainda consegue gravar nela)",
         "Este computador ligado no app, com uma pasta escolhida"
       ]

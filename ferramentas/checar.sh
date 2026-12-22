@@ -6,7 +6,7 @@ RAIZ=$(cd "$(dirname "$0")/.." && pwd); cd "$RAIZ"; ERROS=0
 # um lugar sem PATH (hook, launchd). Na frente, elas trocavam o Node pedido pelo que já vinha na máquina.
 export PATH="$PATH:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin"
 echo "node  $(node -v 2>/dev/null || echo ausente) ($(command -v node 2>/dev/null))"
-for f in ferramentas/*.mjs tests/*.mjs */servico/*.mjs */pagina/*.js; do
+for f in */*.mjs */servico/*.mjs */pagina/*.js; do
   [ -f "$f" ] || continue; node --check "$f" 2>/dev/null && echo "ok   js    $f" || { echo "ERRO js    $f"; ERROS=$((ERROS+1)); }; done
 for f in */*.sh ferramentas/*.sh; do
   [ -f "$f" ] || continue; sh -n "$f" 2>/dev/null && echo "ok   sh    $f" || { echo "ERRO sh    $f"; ERROS=$((ERROS+1)); }; done

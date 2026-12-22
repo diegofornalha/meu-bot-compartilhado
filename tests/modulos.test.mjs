@@ -68,7 +68,7 @@ test('claude-code: sem página e sem serviço (as contas ficam nos tutoriais do 
 test('regras.md: cabe no corte do backend e diz o essencial ao Claude Code', () => {
   const r = fs.readFileSync(path.join(RAIZ, 'claude-code', 'regras.md'), 'utf8');
   assert.ok(r.trim().length <= 7000, `regras.md tem ${r.trim().length} caracteres (o backend corta em 8000)`);
-  for (const trecho of ['~/.local/share/meu-bot/ponte-local/ponte.json', 'mcp__computador__ssh_connect', '`address` = `endereco`', '`username` = `usuario`', '`key_path` = `chave`', '`ligada`', '`pasta`', 'Este computador', 'WhatsApp', 'localhost', '~/.local/share/meu-bot/modulos/claude-code/maquina.json', '`lidaEm`', 'Testar conexão', '`acesso`', '`open -a "<Nome>"`', 'acesso completo']) assert.ok(r.includes(trecho), `regras.md sem "${trecho}"`);
+  for (const trecho of ['~/.local/share/meu-bot/ponte-local/ponte.json', 'mcp__computador__ssh_connect', '`address` = `endereco`', '`username` = `usuario`', '`key_path` = `chave`', '`ligada`', '`pasta`', 'Este computador', 'WhatsApp', 'localhost', '~/.local/share/meu-bot/modulos/claude-code/maquina.json', '`lidaEm`', 'Testar conexão', 'mcp__imagem__ver_imagem', '`caminhos`', '`acesso`', '`open -a "<Nome>"`', 'acesso completo']) assert.ok(r.includes(trecho), `regras.md sem "${trecho}"`);
   // Dois níveis, lidos do ponte.json. "pasta" (ou ausente): só a pasta, e o agente explica onde ligar o acesso completo.
   assert.match(r, /\*\*`acesso` é `"pasta"`, ou não existe:\*\* você só alcança `pasta`/);
   assert.match(r, /não tente e não responda só "não consigo"/);
@@ -140,7 +140,15 @@ test('instalar → testar → desinstalar numa pasta com espaço; os restos da 0
     const turno = JSON.parse(fs.readFileSync(path.join(dir, 'turno.json'), 'utf8'));
     assert.equal(turno.produto, manifesto.produto);
     assert.deepEqual(turno.perfis, ['agente'], 'só o agente: o modo Conversa não usa ferramentas');
-    assert.deepEqual(turno.mcp, { computador: { command: 'ssh-mcp-stdio', env: { SSH_MCP_KNOWN_HOSTS: path.join(tmp, '.local', 'share', 'meu-bot', 'ponte-local', 'known_hosts') } } });
+    // O MCP imagem vai com o caminho absoluto do Node que o instalador achou (o PATH dele: as pastas de costume na frente).
+    const nodeDoInstalador = spawnSync('sh', ['-c', 'command -v node'], { env: { ...env, PATH: `${tmp}/.local/bin:/opt/homebrew/bin:/usr/local/bin:${process.env.PATH}` }, encoding: 'utf8' }).stdout.trim();
+    assert.ok(path.isAbsolute(nodeDoInstalador), 'o instalador acha o Node');
+    assert.deepEqual(turno.mcp, {
+      computador: { command: 'ssh-mcp-stdio', env: { SSH_MCP_KNOWN_HOSTS: path.join(tmp, '.local', 'share', 'meu-bot', 'ponte-local', 'known_hosts') } },
+      imagem: { command: nodeDoInstalador, args: [path.join(dir, 'imagem-mcp.mjs'), '--ponte', path.join(tmp, '.local', 'share', 'meu-bot', 'ponte-local')] },
+    });
+    assert.equal(fs.readFileSync(path.join(dir, 'imagem-mcp.mjs'), 'utf8'), fs.readFileSync(path.join(pasta, 'imagem-mcp.mjs'), 'utf8'), 'o MCP imagem é copiado para a pasta do módulo');
+    assert.ok(!turno.bloqueadas.includes('mcp__imagem__ver_imagem'), 'ver imagem tem de continuar liberada');
     assert.ok(!JSON.stringify(turno).includes('${'), 'nada de ${VAR}: o backend trocaria por vazio');
     assert.deepEqual(turno.bloqueadas.slice(0, 8), ['Bash', 'BashOutput', 'KillShell', 'Write', 'Edit', 'MultiEdit', 'NotebookEdit', 'Workflow']);
     // Subagente liberado (0.6.0): ele herda a lista acima do Claude Code, então não roda comando nem grava na máquina.
@@ -150,7 +158,7 @@ test('instalar → testar → desinstalar numa pasta com espaço; os restos da 0
     for (const f of ['Read', 'mcp__computador__ssh_connect', 'mcp__computador__ssh_exec']) assert.ok(!turno.bloqueadas.includes(f), `${f} tem de continuar liberada`);
     assert.equal(turno.regras, 'regras.md');
     assert.equal(fs.readFileSync(path.join(dir, 'regras.md'), 'utf8'), fs.readFileSync(path.join(pasta, 'regras.md'), 'utf8'));
-    for (const f of ['turno.json', 'regras.md', 'maquina.json']) assert.equal(fs.statSync(path.join(dir, f)).mode & 0o077, 0, `${f} só do dono`);
+    for (const f of ['turno.json', 'regras.md', 'maquina.json', 'imagem-mcp.mjs']) assert.equal(fs.statSync(path.join(dir, f)).mode & 0o077, 0, `${f} só do dono`);
     // O que o agente responde sobre a máquina sem rodar comando nela: a versão do Claude Code e quando foi lida.
     const maquina = JSON.parse(fs.readFileSync(path.join(dir, 'maquina.json'), 'utf8'));
     assert.deepEqual([maquina.claudeCode, maquina.backend], ['2.1.312', '1.18.12']);
@@ -162,6 +170,7 @@ test('instalar → testar → desinstalar numa pasta com espaço; os restos da 0
     assert.match(t.stdout, /^ferramenta\tclaude\tClaude Code 2\.1\.312$/m, 'a versão vem do comando claude da máquina');
     assert.match(t.stdout, /^ferramenta\tconta-padrao\t.*ausente/m, 'sem claude-global.json: ausente');
     assert.match(t.stdout, /^ferramenta\tcomputador\tMCP de SSH/m);
+    assert.match(t.stdout, /^ferramenta\timagem\t(Ver imagem: o agente enxerga|Aviso: esta máquina não tem o comando ssh)/m, 'o teste diz se o agente vê imagens');
     assert.match(t.stdout, /^ferramenta\ttrava\tAviso: o backend desta máquina é o 1\.18\.12 e a trava chega no 1\.18\.13/m, 'backend velho: o teste avisa e não falha');
     assert.match(t.stdout, /^ferramenta\teste-computador\tEste computador: desligado/m, 'sem ponte.json: desligado');
     assert.equal(fim(t), 'teste=ok', t.stdout);
@@ -198,7 +207,15 @@ test('instalar → testar → desinstalar numa pasta com espaço; os restos da 0
     assert.match(fim(sh(m.testar)), /^teste=erro o turno\.json não bloqueia Write: desligue e ligue/);
     fs.rmSync(path.join(dir, 'turno.json'));
     assert.match(fim(sh(m.testar)), /^teste=erro o arquivo turno\.json não foi gravado/);
+    // Sem o arquivo do MCP imagem, ou com o turno.json de antes dele (0.6.0): o teste manda religar.
+    fs.renameSync(path.join(dir, 'imagem-mcp.mjs'), path.join(dir, 'guardado.mjs'));
     fs.writeFileSync(path.join(dir, 'turno.json'), guardado);
+    assert.match(fim(sh(m.testar)), /^teste=erro o arquivo do MCP imagem não está na pasta do módulo: desligue e ligue/);
+    fs.renameSync(path.join(dir, 'guardado.mjs'), path.join(dir, 'imagem-mcp.mjs'));
+    fs.writeFileSync(path.join(dir, 'turno.json'), JSON.stringify({ ...JSON.parse(guardado), mcp: { computador: JSON.parse(guardado).mcp.computador } }));
+    assert.match(fim(sh(m.testar)), /^teste=erro o turno\.json não traz o MCP imagem/);
+    fs.writeFileSync(path.join(dir, 'turno.json'), guardado);
+    assert.equal(fim(sh(m.testar)), 'teste=ok');
     fs.rmSync(mcp);
     if (!['/opt/homebrew/bin/ssh-mcp-stdio', '/usr/local/bin/ssh-mcp-stdio', '/usr/bin/ssh-mcp-stdio'].some((f) => fs.existsSync(f))) {
       assert.match(fim(sh(m.testar)), /^teste=erro falta o MCP de SSH/);
@@ -232,7 +249,7 @@ test('instalar → testar → desinstalar numa pasta com espaço; os restos da 0
     assert.equal(d.status, 0, d.stdout + d.stderr);
     assert.match(d.stdout, new RegExp(`^${m.id}=desligado`, 'm'));
     assert.ok(!fs.existsSync(path.join(dir, 'app')), 'desligar também limpa os restos');
-    for (const f of ['turno.json', 'regras.md', 'maquina.json']) assert.ok(!fs.existsSync(path.join(dir, f)), `desligar tira o ${f}: o agente volta a ser o da máquina`);
+    for (const f of ['turno.json', 'regras.md', 'maquina.json', 'imagem-mcp.mjs']) assert.ok(!fs.existsSync(path.join(dir, f)), `desligar tira o ${f}: o agente volta a ser o da máquina`);
     assert.ok(fs.existsSync(path.join(tmp, 'dados')) && fs.existsSync(path.join(meuBot, 'claude-global.json')), 'desligar não apaga dados nem a conta padrão');
   } finally {
     vigia.kill('SIGKILL');

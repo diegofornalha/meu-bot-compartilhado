@@ -9,7 +9,7 @@ compartilhada e mostra a página Módulos dela.
 
 | módulo | o que faz | página |
 |---|---|---|
-| `claude-code` | Faz o Claude Code da máquina compartilhada trabalhar no computador da pessoa (MCP de SSH `computador`, pela ponte "Este computador" do app) e tira do agente as ferramentas que gravariam na máquina. Não deixa nada rodando; nenhuma chave é lida | não tem |
+| `claude-code` | Faz o Claude Code da máquina compartilhada trabalhar no computador da pessoa (MCP de SSH `computador`, pela ponte "Este computador" do app), ver as imagens de lá (MCP `imagem`) e tira do agente as ferramentas que gravariam na máquina. Não deixa nada rodando; nenhuma chave é lida | não tem |
 
 As contas do Claude (a padrão do administrador e as próprias de quem usa) aparecem no próprio meu-bot, na lateral
 **Tutoriais**: "Entrar no Claude" e "Mais contas do Claude". Por isso o módulo não tem página desde a 0.2.0.
@@ -20,7 +20,7 @@ O `instalar.sh` grava na pasta do módulo na máquina (`~/.local/share/meu-bot/m
 que o backend do meu-bot lê a cada turno do perfil `agente` (`backend-colima/modulos.js`) e um que o agente lê:
 
 - `turno.json`: o MCP `computador` (`ssh-mcp-stdio`, com `SSH_MCP_KNOWN_HOSTS` apontando, em caminho absoluto da home
-  de quem instala, para `~/.local/share/meu-bot/ponte-local/known_hosts`), a lista `bloqueadas` (comando, escrita,
+  de quem instala, para `~/.local/share/meu-bot/ponte-local/known_hosts`), o MCP `imagem` (0.7.0, abaixo), a lista `bloqueadas` (comando, escrita,
   worktree e workflow do Claude Code; subagente fica liberado desde a 0.6.0 e herda a lista; do MCP, o que levaria arquivo de uma máquina para a outra ou abriria porta ou dispositivo dela) e
   `regras: "regras.md"`. A lista está no `config.sh` (`BLOQUEADAS`).
 - `regras.md`: o que o Claude Code segue (ler o `ponte.json` que o app grava, conectar com `ssh_connect`, trabalhar só
@@ -31,8 +31,25 @@ que o backend do meu-bot lê a cada turno do perfil `agente` (`backend-colima/mo
   "qual versão do Claude Code está instalada?", dizendo a data da leitura. O instalador grava e o "Testar conexão"
   regrava.
 
+### Como o agente vê uma imagem do computador da pessoa (0.7.0)
+
+O MCP `computador` só devolve texto. O `imagem-mcp.mjs` (um arquivo, sem dependências, copiado para a pasta do módulo e
+declarado no `turno.json` com o caminho absoluto do Node) dá ao agente a ferramenta `mcp__imagem__ver_imagem`: ela lê o
+`ponte.json`, chama o `ssh` da máquina com a chave e o `known_hosts` da ponte (a chave não é lida, só o caminho dela
+vai para o ssh), roda no computador da pessoa um roteiro de `sh` e devolve a imagem ao modelo.
+
+- Só JPG e PNG, conferidos pelo nome e pelo conteúdo; até 6 por pedido.
+- Passa pelo mesmo invólucro da ponte: no "só a pasta", imagem de fora da pasta não é lida.
+- Imagem maior que `lado_max` (padrão 1280 px no maior lado, até 2000) ou que 3 MB chega reduzida. Quem reduz é o
+  computador da pessoa: `sips` (macOS, só no acesso completo: dentro do sandbox do "só a pasta" ele não consegue
+  gravar o temporário) e, se não der, `ffmpeg` (funciona nos dois níveis e no Linux do Windows). Sem redutor, a
+  original volta se couber nos 3 MB; senão o agente recebe a instrução de reduzir por comando.
+- Nada é gravado na máquina compartilhada. No computador da pessoa, só o temporário do `sips`, apagado em seguida.
+- Sem o comando `ssh` na máquina, o módulo liga do mesmo jeito; o instalador e o "Testar conexão" avisam.
+
 `bloqueadas` só vale no backend 1.18.13 ou mais novo. Com um mais velho o módulo liga do mesmo jeito, e o instalador
-e o "Testar conexão" avisam que o agente ainda consegue gravar na máquina. Desligar apaga os três arquivos.
+e o "Testar conexão" avisam que o agente ainda consegue gravar na máquina. Desligar apaga os três arquivos e o
+`imagem-mcp.mjs`.
 
 Portas do produto: bloco `887x` (o app usa 8870 e 8871; página de módulo, se um dia houver, de 8875 em diante).
 
@@ -53,10 +70,12 @@ claude-code/                 a pasta do módulo (o `id` dele); por SSH só ela �
                              trava (versão do backend) e se "Este computador" está ligado; termina em teste=ok ou
                              teste=erro <motivo>
   regras.md                  as regras do agente, copiadas para a máquina na instalação
+  imagem-mcp.mjs             o MCP `imagem` (ferramenta ver_imagem), copiado para a máquina na instalação
   CHANGELOG.md               o que mudou em cada versão do módulo
 ferramentas/checar.sh        a prova: sintaxe, versões e testes
 ferramentas/entrar.mjs       prova e mescla as PRs prontas (rodado pelo workflow Entrar)
 tests/modulos.test.mjs       o contrato do manifesto e uma instalação de verdade numa pasta temporária
+tests/imagem.test.mjs        o MCP `imagem` com um ssh de mentira que roda o roteiro nesta máquina
 .github/workflows/           Revisão Claude e Entrar
 ```
 

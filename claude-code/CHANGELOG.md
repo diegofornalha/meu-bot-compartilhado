@@ -3,6 +3,14 @@
 Uma seção por versão, a mais nova em cima, em linguagem de quem usa. A versão de cima é a `versao` do módulo no
 `modulos.json` (o `ferramentas/checar.sh` confere).
 
+## 0.7.0
+
+- O agente passa a enxergar as imagens do seu computador: peça "olhe a foto.png e me diga o que aparece" e ele vê a
+  imagem (JPG ou PNG) da pasta de Este computador. Antes ele só recebia texto de lá e, para conferir uma imagem,
+  precisava abri-la no Navegador, na sua frente. Imagem grande chega a ele reduzida; nada é gravado na máquina
+  compartilhada, e com o acesso só à pasta ele continua sem alcançar imagem de fora dela. Os ajudantes também veem.
+  Precisa do comando ssh na máquina compartilhada (o "Testar conexão" avisa se faltar).
+
 ## 0.6.0
 
 - Habilidades que trabalham com ajudantes separados (um monta, outro confere) passam a funcionar no chat: o agente já
