@@ -6,6 +6,9 @@ CONTA_PADRAO="$HOME/.local/share/meu-bot/claude-global.json"
 # Claude Code ler o ponte.json (regras.md); nunca lê a chave.
 PONTE="$HOME/.local/share/meu-bot/ponte-local"
 MCP_SSH=ssh-mcp-stdio
+# O MCP `imagem` (0.7.0): o arquivo do módulo que mostra ao agente uma imagem do computador da pessoa. O instalador o
+# copia para a pasta do módulo; ele usa o comando ssh desta máquina com a chave da ponte, sem ler a chave.
+MCP_IMAGEM=imagem-mcp.mjs
 # O backend do meu-bot desta máquina e a primeira versão dele que obedece ao `bloqueadas` do turno.json. Antes dela o
 # módulo liga, mas nada impede o agente de gravar nesta máquina: instalar e testar avisam.
 BACKEND_VERSAO_ARQ="$HOME/.local/share/meu-bot/backend/VERSION"
@@ -54,11 +57,17 @@ backend_versao() { [ -f "$BACKEND_VERSAO_ARQ" ] && head -c 20 "$BACKEND_VERSAO_A
 # só troca ${VAR} por credenciais do módulo, e variável ausente vira vazio. Grava num arquivo ao lado e troca de uma vez.
 gravar_turno() {
   GT_H=$(printf '%s' "$PONTE/known_hosts" | sed 's/\\/\\\\/g; s/"/\\"/g')
+  # O MCP `imagem` com caminhos absolutos: o Node achado agora (quem sobe o MCP pode não ter o mesmo PATH), o arquivo
+  # copiado para a pasta do módulo e a pasta da ponte.
+  GT_N=$(command -v node | sed 's/\\/\\\\/g; s/"/\\"/g')
+  GT_I=$(printf '%s' "$MODULO_DIR/$MCP_IMAGEM" | sed 's/\\/\\\\/g; s/"/\\"/g')
+  GT_P=$(printf '%s' "$PONTE" | sed 's/\\/\\\\/g; s/"/\\"/g')
   GT_T="$MODULO_DIR/turno.json.novo"
   ( umask 077; cat >"$GT_T" <<FIM
 { "produto": "meu-bot-compartilhado", "perfis": ["agente"],
   "mcp": { "computador": { "command": "$MCP_SSH",
-           "env": { "SSH_MCP_KNOWN_HOSTS": "$GT_H" } } },
+           "env": { "SSH_MCP_KNOWN_HOSTS": "$GT_H" } },
+           "imagem": { "command": "$GT_N", "args": ["$GT_I", "--ponte", "$GT_P"] } },
   "bloqueadas": [$BLOQUEADAS],
   "regras": "regras.md" }
 FIM
