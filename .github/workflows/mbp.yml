@@ -1,0 +1,15 @@
+# O validador do MBP (meu-bot-protocol): o que o meu-bot recusaria ao importar este módulo pelo link fica vermelho aqui.
+name: MBP
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mbp:
+    uses: meu-bot-modulos/meu-bot-protocol/.github/workflows/validar.yml@v1

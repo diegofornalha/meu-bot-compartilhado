@@ -1,5 +1,7 @@
 # meu-bot-compartilhado
 
+[![MBP 1](https://img.shields.io/badge/MBP-1-2f6feb)](https://github.com/meu-bot-modulos/meu-bot-protocol)
+
 Os módulos do **meu-bot-compartilhado**, o **Claude Code Compartilhado (CCC)**: um produto de módulos do
 [meu-bot](https://github.com/diegofornalha/meu-bot). O app que os abre é o
 [meu-bot-compartilhado-app](https://github.com/diegofornalha/meu-bot-compartilhado-app), que entra direto na máquina
